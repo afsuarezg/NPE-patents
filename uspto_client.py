@@ -5,10 +5,13 @@ Provides functions to query patent application data from the
 USPTO ODP API (https://api.uspto.gov).
 """
 
+from __future__ import annotations
+
 import time
 import logging
 from typing import Any
-
+import os
+from dotenv import load_dotenv
 import requests
 
 logger = logging.getLogger(__name__)
@@ -128,6 +131,275 @@ class USPTOClient:
         return results
 
     # ------------------------------------------------------------------
+    # Report generation
+    # ------------------------------------------------------------------
+    def generate_report(self, application_number: str) -> dict[str, Any]:
+        """
+        Build a structured report for a patent application.
+
+        The report pulls data from the full ``PatentDataResponse`` returned by
+        ``GET /api/v1/patent/applications/{applicationNumberText}`` and
+        extracts:
+
+        * **inventors** – full names and correspondence addresses for every
+          inventor listed on the application.
+        * **filing_dates** – the initial ``filingDate`` as well as the
+          ``effectiveFilingDate``.
+        * **applicants** – names, country codes, and correspondence addresses
+          for each initial applicant.
+        * **assignment_history** – a chronological trace of every recorded
+          assignment (transfer), including assignors, assignees, conveyance
+          language, and key dates.
+
+        Args:
+            application_number: The application number without spaces or
+                special characters (e.g. ``"14412875"``).
+
+        Returns:
+            A dictionary with the following top-level keys:
+
+            - ``application_number`` (str)
+            - ``invention_title`` (str)
+            - ``filing_date`` (str | None)
+            - ``effective_filing_date`` (str | None)
+            - ``application_status`` (str | None)
+            - ``patent_number`` (str | None)
+            - ``inventors`` (list[dict])
+            - ``applicants`` (list[dict])
+            - ``assignment_history`` (list[dict])
+
+        Raises:
+            USPTOClientError: On non-200 responses from the API.
+        """
+        raw = self.get_application(application_number)
+
+        # The response wraps results in patentFileWrapperDataBag (list).
+        wrapper_bag = raw.get("patentFileWrapperDataBag", [])
+        if not wrapper_bag:
+            return {"application_number": application_number, "error": "No data returned"}
+
+        app_data = wrapper_bag[0]
+        meta: dict[str, Any] = app_data.get("applicationMetaData", {})
+
+        # -- Inventors ---------------------------------------------------
+        inventors = []
+        for inv in meta.get("inventorBag", []):
+            inventor_entry: dict[str, Any] = {
+                "name": self._format_person_name(inv),
+                "country_code": inv.get("countryCode"),
+                "correspondence_addresses": self._extract_correspondence_addresses(
+                    inv.get("correspondenceAddressBag", [])
+                ),
+            }
+            inventors.append(inventor_entry)
+
+        # -- Applicants --------------------------------------------------
+        applicants = []
+        for appl in meta.get("applicantBag", []):
+            applicant_entry: dict[str, Any] = {
+                "name": appl.get("applicantNameText") or self._format_person_name(appl),
+                "country_code": appl.get("countryCode"),
+                "correspondence_addresses": self._extract_correspondence_addresses(
+                    appl.get("correspondenceAddressBag", [])
+                ),
+            }
+            applicants.append(applicant_entry)
+
+        # -- Assignment / transfer history --------------------------------
+        assignment_history = []
+        for assignment in app_data.get("assignmentBag", []):
+            assignors = [
+                {
+                    "name": a.get("assignorName"),
+                    "execution_date": a.get("executionDate"),
+                }
+                for a in assignment.get("assignorBag", [])
+            ]
+
+            assignees = []
+            for ae in assignment.get("assigneeBag", []):
+                addr = ae.get("assigneeAddress", {})
+                assignees.append(
+                    {
+                        "name": ae.get("assigneeNameText"),
+                        "address": self._format_flat_address(addr),
+                    }
+                )
+
+            raw_corr = assignment.get("correspondenceAddress", [])
+            if isinstance(raw_corr, dict):
+                raw_corr = [raw_corr]
+            elif not isinstance(raw_corr, list):
+                raw_corr = []
+            corr_addrs = [
+                {
+                    "name": c.get("correspondentNameText"),
+                    "address": ", ".join(
+                        filter(
+                            None,
+                            [
+                                c.get("addressLineOneText"),
+                                c.get("addressLineTwoText"),
+                                c.get("addressLineThreeText"),
+                                c.get("addressLineFourText"),
+                            ],
+                        )
+                    ),
+                }
+                for c in raw_corr
+            ]
+
+            assignment_history.append(
+                {
+                    "reel_frame": assignment.get("reelAndFrameNumber"),
+                    "received_date": assignment.get("assignmentReceivedDate"),
+                    "recorded_date": assignment.get("assignmentRecordedDate"),
+                    "mailed_date": assignment.get("assignmentMailedDate"),
+                    "conveyance_text": assignment.get("conveyanceText"),
+                    "assignors": assignors,
+                    "assignees": assignees,
+                    "correspondence_addresses": corr_addrs,
+                    "document_url": assignment.get("assignmentDocumentLocationURI"),
+                }
+            )
+
+        # Sort assignments chronologically by recorded date
+        assignment_history.sort(key=lambda a: a.get("recorded_date") or "")
+
+        report: dict[str, Any] = {
+            "application_number": application_number,
+            "invention_title": meta.get("inventionTitle"),
+            "filing_date": meta.get("filingDate"),
+            "effective_filing_date": meta.get("effectiveFilingDate"),
+            "application_status": meta.get("applicationStatusDescriptionText"),
+            "patent_number": meta.get("patentNumber"),
+            "first_inventor_name": meta.get("firstInventorName"),
+            "first_applicant_name": meta.get("firstApplicantName"),
+            "inventors": inventors,
+            "applicants": applicants,
+            "assignment_history": assignment_history,
+        }
+        return report
+
+    # ------------------------------------------------------------------
+    # Report pretty-printing
+    # ------------------------------------------------------------------
+    def print_report(self, report: dict[str, Any]) -> str:
+        """
+        Return a human-readable, plain-text rendering of a report dict
+        produced by :meth:`generate_report`.
+        """
+        lines: list[str] = []
+        sep = "=" * 72
+
+        lines.append(sep)
+        lines.append(f"  PATENT APPLICATION REPORT – {report.get('application_number', 'N/A')}")
+        lines.append(sep)
+
+        lines.append(f"  Title             : {report.get('invention_title', 'N/A')}")
+        lines.append(f"  Filing Date       : {report.get('filing_date', 'N/A')}")
+        lines.append(f"  Effective Filing  : {report.get('effective_filing_date', 'N/A')}")
+        lines.append(f"  Application Status: {report.get('application_status', 'N/A')}")
+        lines.append(f"  Patent Number     : {report.get('patent_number', 'N/A')}")
+        lines.append("")
+
+        # -- Inventors ---------------------------------------------------
+        lines.append("-" * 72)
+        lines.append("  INVENTORS")
+        lines.append("-" * 72)
+        for idx, inv in enumerate(report.get("inventors", []), start=1):
+            lines.append(f"  [{idx}] {inv.get('name', 'N/A')}  (Country: {inv.get('country_code', 'N/A')})")
+            for addr in inv.get("correspondence_addresses", []):
+                lines.append(f"      Address: {addr}")
+        lines.append("")
+
+        # -- Applicants --------------------------------------------------
+        lines.append("-" * 72)
+        lines.append("  APPLICANTS")
+        lines.append("-" * 72)
+        for idx, appl in enumerate(report.get("applicants", []), start=1):
+            lines.append(f"  [{idx}] {appl.get('name', 'N/A')}  (Country: {appl.get('country_code', 'N/A')})")
+            for addr in appl.get("correspondence_addresses", []):
+                lines.append(f"      Address: {addr}")
+        lines.append("")
+
+        # -- Assignment History -------------------------------------------
+        lines.append("-" * 72)
+        lines.append("  ASSIGNMENT / TRANSFER HISTORY")
+        lines.append("-" * 72)
+        for idx, asgn in enumerate(report.get("assignment_history", []), start=1):
+            lines.append(f"  Transfer #{idx}")
+            lines.append(f"    Reel/Frame     : {asgn.get('reel_frame', 'N/A')}")
+            lines.append(f"    Received       : {asgn.get('received_date', 'N/A')}")
+            lines.append(f"    Recorded       : {asgn.get('recorded_date', 'N/A')}")
+            lines.append(f"    Mailed         : {asgn.get('mailed_date', 'N/A')}")
+            lines.append(f"    Conveyance     : {asgn.get('conveyance_text', 'N/A')}")
+            for aor in asgn.get("assignors", []):
+                lines.append(f"    Assignor       : {aor.get('name', 'N/A')}  (Executed: {aor.get('execution_date', 'N/A')})")
+            for aee in asgn.get("assignees", []):
+                lines.append(f"    Assignee       : {aee.get('name', 'N/A')}")
+                if aee.get("address"):
+                    lines.append(f"      Address      : {aee['address']}")
+            for c in asgn.get("correspondence_addresses", []):
+                lines.append(f"    Correspondence : {c.get('name', 'N/A')}, {c.get('address', '')}")
+            if asgn.get("document_url"):
+                lines.append(f"    Document URL   : {asgn['document_url']}")
+            lines.append("")
+
+        lines.append(sep)
+        text = "\n".join(lines)
+        return text
+
+    # ------------------------------------------------------------------
+    # Private helpers
+    # ------------------------------------------------------------------
+    @staticmethod
+    def _format_person_name(person: dict[str, Any]) -> str:
+        """Build ``'First Middle Last'`` from name-part fields."""
+        parts = [
+            person.get("namePrefix"),
+            person.get("firstName"),
+            person.get("middleName"),
+            person.get("lastName"),
+            person.get("nameSuffix"),
+        ]
+        full = " ".join(p for p in parts if p)
+        return full or person.get("inventorNameText") or person.get("applicantNameText") or "N/A"
+
+    @staticmethod
+    def _extract_correspondence_addresses(
+        address_bag: list[dict[str, Any]],
+    ) -> list[str]:
+        """Return a list of one-line formatted correspondence addresses."""
+        results: list[str] = []
+        for addr in address_bag:
+            parts = [
+                addr.get("nameLineOneText"),
+                addr.get("nameLineTwoText"),
+                addr.get("cityName"),
+                addr.get("geographicRegionName") or addr.get("geographicRegionCode"),
+                addr.get("countryName") or addr.get("countryCode"),
+                addr.get("postalAddressCategory"),
+            ]
+            results.append(", ".join(p for p in parts if p))
+        return results
+
+    @staticmethod
+    def _format_flat_address(addr: dict[str, Any]) -> str:
+        """Format a flat address object into a single line."""
+        if not addr:
+            return ""
+        parts = [
+            addr.get("addressLineOneText"),
+            addr.get("addressLineTwoText"),
+            addr.get("cityName"),
+            addr.get("geographicRegionName") or addr.get("geographicRegionCode"),
+            addr.get("countryName"),
+            addr.get("postalCode"),
+        ]
+        return ", ".join(p for p in parts if p)
+
+    # ------------------------------------------------------------------
     # Free-text / advanced search
     # ------------------------------------------------------------------
     def search(self, query: str, start: int = 0, rows: int = 20) -> dict[str, Any]:
@@ -158,3 +430,11 @@ class USPTOClient:
             status_code=response.status_code,
             detail=response.text,
         )
+
+if __name__ == "__main__":
+    load_dotenv()
+    client = USPTOClient(api_key=os.getenv("USPTO_API_KEY"))
+
+    # Generate and display a full patent application report
+    report = client.generate_report("14412875")
+    print(client.print_report(report))
