@@ -332,7 +332,7 @@ class USPTOClient:
             lines.append(f"    Reel/Frame     : {asgn.get('reel_frame', 'N/A')}")
             lines.append(f"    Received       : {asgn.get('received_date', 'N/A')}")
             lines.append(f"    Recorded       : {asgn.get('recorded_date', 'N/A')}")
-            lines.append(f"    Mailed         : {asgn.get('mailed_date', 'N/A')}")
+            # lines.append(f"    Mailed         : {asgn.get('mailed_date', 'N/A')}")
             lines.append(f"    Conveyance     : {asgn.get('conveyance_text', 'N/A')}")
             for aor in asgn.get("assignors", []):
                 lines.append(f"    Assignor       : {aor.get('name', 'N/A')}  (Executed: {aor.get('execution_date', 'N/A')})")
@@ -342,8 +342,8 @@ class USPTOClient:
                     lines.append(f"      Address      : {aee['address']}")
             for c in asgn.get("correspondence_addresses", []):
                 lines.append(f"    Correspondence : {c.get('name', 'N/A')}, {c.get('address', '')}")
-            if asgn.get("document_url"):
-                lines.append(f"    Document URL   : {asgn['document_url']}")
+            # if asgn.get("document_url"):
+            #     lines.append(f"    Document URL   : {asgn['document_url']}")
             lines.append("")
 
         lines.append(sep)
@@ -436,5 +436,5 @@ if __name__ == "__main__":
     client = USPTOClient(api_key=os.getenv("USPTO_API_KEY"))
 
     # Generate and display a full patent application report
-    report = client.generate_report("14412875")
+    report = client.generate_report("14104993")
     print(client.print_report(report))
