@@ -309,8 +309,15 @@ class USPTOClient:
         lines.append("-" * 72)
         for idx, inv in enumerate(report.get("inventors", []), start=1):
             lines.append(f"  [{idx}] {inv.get('name', 'N/A')}  (Country: {inv.get('country_code', 'N/A')})")
+            seen_addrs: set[str] = set()
             for addr in inv.get("correspondence_addresses", []):
-                lines.append(f"      Address: {addr}")
+                # Strip trailing category labels (e.g. "residence", "postal")
+                # so addresses that differ only by category are not duplicated.
+                core = addr.rsplit(", ", 1)
+                key = core[0] if len(core) > 1 and core[1].strip().lower() in ("residence", "postal") else addr
+                if key not in seen_addrs:
+                    seen_addrs.add(key)
+                    lines.append(f"      Address: {key}")
         lines.append("")
 
         # -- Applicants --------------------------------------------------
@@ -329,11 +336,11 @@ class USPTOClient:
         lines.append("-" * 72)
         for idx, asgn in enumerate(report.get("assignment_history", []), start=1):
             lines.append(f"  Transfer #{idx}")
-            lines.append(f"    Reel/Frame     : {asgn.get('reel_frame', 'N/A')}")
+            # lines.append(f"    Reel/Frame     : {asgn.get('reel_frame', 'N/A')}")
             lines.append(f"    Received       : {asgn.get('received_date', 'N/A')}")
-            lines.append(f"    Recorded       : {asgn.get('recorded_date', 'N/A')}")
+            # lines.append(f"    Recorded       : {asgn.get('recorded_date', 'N/A')}")
             # lines.append(f"    Mailed         : {asgn.get('mailed_date', 'N/A')}")
-            lines.append(f"    Conveyance     : {asgn.get('conveyance_text', 'N/A')}")
+            # lines.append(f"    Conveyance     : {asgn.get('conveyance_text', 'N/A')}")
             for aor in asgn.get("assignors", []):
                 lines.append(f"    Assignor       : {aor.get('name', 'N/A')}  (Executed: {aor.get('execution_date', 'N/A')})")
             for aee in asgn.get("assignees", []):
