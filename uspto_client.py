@@ -407,6 +407,60 @@ class USPTOClient:
         return ", ".join(p for p in parts if p)
 
     # ------------------------------------------------------------------
+    # Patent-number (granted) → application lookup
+    # ------------------------------------------------------------------
+    def get_application_by_patent_number(self, patent_number: str) -> dict[str, Any]:
+        """
+        Retrieve the application record for a *granted* patent by its patent number.
+
+        Uses the search endpoint with ``applicationMetaData.patentNumber:{patent_number}``
+        to resolve the patent number to an application number, then delegates to
+        :meth:`get_application`.
+
+        Args:
+            patent_number: The issued patent number (e.g. ``"12127547"``).
+
+        Returns:
+            Parsed JSON response from the USPTO API for the resolved application.
+
+        Raises:
+            USPTOClientError: If no matching application is found or on API errors.
+        """
+        results = self.search(f"applicationMetaData.patentNumber:{patent_number}", rows=1)
+        bag = results.get("patentFileWrapperDataBag", [])
+        if not bag:
+            raise USPTOClientError(404, f"No application found for patent number {patent_number}")
+        app_num = bag[0].get("applicationMetaData", {}).get("applicationNumberText")
+        if not app_num:
+            raise USPTOClientError(500, "Could not extract application number from search result")
+        return self.get_application(app_num)
+
+    def generate_report_by_patent_number(self, patent_number: str) -> dict[str, Any]:
+        """
+        Build a structured report for a *granted* patent identified by its patent number.
+
+        Resolves the patent number to an application number via the search endpoint,
+        then delegates to :meth:`generate_report`.
+
+        Args:
+            patent_number: The issued patent number (e.g. ``"12127547"``).
+
+        Returns:
+            Same structure as :meth:`generate_report`.
+
+        Raises:
+            USPTOClientError: If no matching application is found or on API errors.
+        """
+        results = self.search(f"applicationMetaData.patentNumber:{patent_number}", rows=1)
+        bag = results.get("patentFileWrapperDataBag", [])
+        if not bag:
+            raise USPTOClientError(404, f"No application found for patent number {patent_number}")
+        app_num = bag[0].get("applicationMetaData", {}).get("applicationNumberText")
+        if not app_num:
+            raise USPTOClientError(500, "Could not extract application number from search result")
+        return self.generate_report(app_num)
+
+    # ------------------------------------------------------------------
     # Free-text / advanced search
     # ------------------------------------------------------------------
     def search(self, query: str, start: int = 0, rows: int = 20) -> dict[str, Any]:

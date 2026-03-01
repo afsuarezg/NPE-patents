@@ -74,38 +74,46 @@ def get_client() -> USPTOClient:
 client = get_client()
 
 # ── Input section ─────────────────────────────────────────────────────
-st.subheader("Enter Patent Application Numbers")
+st.subheader("Enter Patent Numbers")
 
 input_mode = st.radio(
     "Input mode",
-    ["Single application", "Multiple applications"],
+    ["Single", "Multiple"],
     horizontal=True,
 )
 
-if input_mode == "Single application":
-    single_code = st.text_input(
-        "Application number",
-        placeholder="e.g. 14412875",
-    )
+lookup_mode = st.radio(
+    "Lookup by",
+    ["Application number", "Patent number (granted)"],
+    horizontal=True,
+    help=(
+        "**Application number** — the number assigned when the application was filed (e.g. 14412875). "
+        "**Patent number (granted)** — the number printed on the issued patent (e.g. 12127547)."
+    ),
+)
+
+by_patent_number = lookup_mode == "Patent number (granted)"
+
+if input_mode == "Single":
+    label = "Patent number" if by_patent_number else "Application number"
+    placeholder = "e.g. 12127547" if by_patent_number else "e.g. 14412875"
+    single_code = st.text_input(label, placeholder=placeholder)
     patent_codes = [single_code.strip()] if single_code.strip() else []
 else:
-    multi_codes = st.text_area(
-        "Application numbers (one per line)",
-        placeholder="14412875\n16123456\n15987654",
-        height=150,
-    )
-    patent_codes = [
-        line.strip()
-        for line in multi_codes.splitlines()
-        if line.strip()
-    ]
+    label = "Patent numbers (one per line)" if by_patent_number else "Application numbers (one per line)"
+    placeholder = "12127547\n11234567" if by_patent_number else "14412875\n16123456\n15987654"
+    multi_codes = st.text_area(label, placeholder=placeholder, height=150)
+    patent_codes = [line.strip() for line in multi_codes.splitlines() if line.strip()]
 
 # ── Generate reports ──────────────────────────────────────────────────
 if st.button("Generate Report(s)", type="primary", disabled=not patent_codes):
     for code in patent_codes:
         with st.spinner(f"Fetching report for **{code}**…"):
             try:
-                report = client.generate_report(code)
+                if by_patent_number:
+                    report = client.generate_report_by_patent_number(code)
+                else:
+                    report = client.generate_report(code)
 
                 if "error" in report and len(report) == 2:
                     # generate_report returns {"application_number", "error"}
