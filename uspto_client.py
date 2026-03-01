@@ -430,7 +430,7 @@ class USPTOClient:
         bag = results.get("patentFileWrapperDataBag", [])
         if not bag:
             raise USPTOClientError(404, f"No application found for patent number {patent_number}")
-        app_num = bag[0].get("applicationMetaData", {}).get("applicationNumberText")
+        app_num = bag[0].get("applicationNumberText") or bag[0].get("applicationMetaData", {}).get("applicationNumberText")
         if not app_num:
             raise USPTOClientError(500, "Could not extract application number from search result")
         return self.get_application(app_num)
@@ -455,7 +455,7 @@ class USPTOClient:
         bag = results.get("patentFileWrapperDataBag", [])
         if not bag:
             raise USPTOClientError(404, f"No application found for patent number {patent_number}")
-        app_num = bag[0].get("applicationMetaData", {}).get("applicationNumberText")
+        app_num = bag[0].get("applicationNumberText") or bag[0].get("applicationMetaData", {}).get("applicationNumberText")
         if not app_num:
             raise USPTOClientError(500, "Could not extract application number from search result")
         return self.generate_report(app_num)
