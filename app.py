@@ -94,6 +94,12 @@ lookup_mode = st.radio(
 
 by_patent_number = lookup_mode == "Patent number (granted)"
 
+docket_number = st.text_input(
+    "Case Docket Number (optional)",
+    placeholder="e.g. 2:23-cv-00123",
+    help="US federal court PACER docket number. If provided, the report will include a Litigation Context section showing how many years before the lawsuit the patent was last active.",
+)
+
 if input_mode == "Single":
     label = "Patent number" if by_patent_number else "Application number"
     placeholder = "e.g. 12127547" if by_patent_number else "e.g. 14412875"
@@ -119,6 +125,10 @@ if st.button("Generate Report(s)", type="primary", disabled=not patent_codes):
                     # generate_report returns {"application_number", "error"}
                     st.error(f"**{code}** — {report['error']}")
                     continue
+
+                if docket_number.strip():
+                    report["docket_number"] = docket_number.strip()
+                    report["case_year"] = USPTOClient.parse_docket_year(docket_number)
 
                 rendered = client.print_report(report)
 

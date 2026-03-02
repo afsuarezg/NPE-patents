@@ -1,0 +1,10 @@
+{
+  "permissions": {
+    "allow": [
+      "WebFetch(domain:api.uspto.gov)",
+      "WebFetch(domain:developer.uspto.gov)",
+      "WebSearch",
+      "WebFetch(domain:data.uspto.gov)"
+    ]
+  }
+}

@@ -7,6 +7,7 @@ USPTO ODP API (https://api.uspto.gov).
 
 from __future__ import annotations
 
+import re
 import time
 import logging
 from typing import Any
@@ -303,6 +304,68 @@ class USPTOClient:
         lines.append(f"  Patent Number     : {report.get('patent_number', 'N/A')}")
         lines.append("")
 
+        # -- Litigation Context (optional) --------------------------------
+        if report.get("docket_number"):
+            sec = "-" * 72
+            lines.append(sec)
+            lines.append("  LITIGATION CONTEXT")
+            lines.append(sec)
+
+            docket = report["docket_number"]
+            case_year = report.get("case_year")
+
+            lines.append(f"  Case Docket        : {docket}")
+            if case_year is None:
+                lines.append("  Case Filing Year   : Could not parse from docket number")
+            else:
+                lines.append(f"  Case Filing Year   : {case_year}")
+
+                # Determine patent's last activity date
+                filing_date = report.get("filing_date")
+                filing_year = int(filing_date[:4]) if filing_date and len(filing_date) >= 4 else None
+
+                last_transfer_date = None
+                last_transfer_year = None
+                for asgn in report.get("assignment_history", []):
+                    rd = asgn.get("recorded_date")
+                    if rd and (last_transfer_date is None or rd > last_transfer_date):
+                        last_transfer_date = rd
+                        last_transfer_year = int(rd[:4]) if len(rd) >= 4 else None
+
+                if last_transfer_year is not None and filing_year is not None:
+                    if last_transfer_year >= filing_year:
+                        activity_year = last_transfer_year
+                        activity_date = last_transfer_date
+                        activity_label = "last transfer"
+                    else:
+                        activity_year = filing_year
+                        activity_date = filing_date
+                        activity_label = "filing date"
+                elif last_transfer_year is not None:
+                    activity_year = last_transfer_year
+                    activity_date = last_transfer_date
+                    activity_label = "last transfer"
+                elif filing_year is not None:
+                    activity_year = filing_year
+                    activity_date = filing_date
+                    activity_label = "filing date"
+                else:
+                    activity_year = None
+
+                if activity_year is not None:
+                    lines.append(f"  Patent Last Activity: {activity_date} ({activity_label})")
+                    diff = case_year - activity_year
+                    if diff > 0:
+                        years_label = f"{diff} year{'s' if diff != 1 else ''}"
+                        lines.append(f"  Years Before Lawsuit: {years_label}")
+                    elif diff == 0:
+                        lines.append("  Years Before Lawsuit: same year")
+                    else:
+                        years_label = f"{abs(diff)} year{'s' if abs(diff) != 1 else ''} after case filing"
+                        lines.append(f"  Years Before Lawsuit: {years_label}")
+
+            lines.append("")
+
         # -- Inventors ---------------------------------------------------
         lines.append("-" * 72)
         lines.append("  INVENTORS")
@@ -356,6 +419,22 @@ class USPTOClient:
         lines.append(sep)
         text = "\n".join(lines)
         return text
+
+    # ------------------------------------------------------------------
+    # Static helpers
+    # ------------------------------------------------------------------
+    @staticmethod
+    def parse_docket_year(docket_number: str) -> int | None:
+        """Extract filing year from a US federal court docket number.
+
+        Handles formats like '2:23-cv-00123', '1:2023-cv-456', '23-cv-1234'.
+        Returns None if year cannot be determined.
+        """
+        m = re.search(r'(?:^|\d+:)((?:20|19)\d{2}|\d{2})-', docket_number.strip())
+        if m:
+            year = int(m.group(1))
+            return year + 2000 if year < 100 else year
+        return None
 
     # ------------------------------------------------------------------
     # Private helpers
