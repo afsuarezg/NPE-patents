@@ -384,37 +384,39 @@ class USPTOClient:
         lines.append("")
 
         # -- Applicants --------------------------------------------------
-        lines.append("-" * 72)
-        lines.append("  APPLICANTS")
-        lines.append("-" * 72)
-        for idx, appl in enumerate(report.get("applicants", []), start=1):
-            lines.append(f"  [{idx}] {appl.get('name', 'N/A')}  (Country: {appl.get('country_code', 'N/A')})")
-            for addr in appl.get("correspondence_addresses", []):
-                lines.append(f"      Address: {addr}")
-        lines.append("")
+        if report.get("applicants"):
+            lines.append("-" * 72)
+            lines.append("  APPLICANTS")
+            lines.append("-" * 72)
+            for idx, appl in enumerate(report.get("applicants", []), start=1):
+                lines.append(f"  [{idx}] {appl.get('name', 'N/A')}  (Country: {appl.get('country_code', 'N/A')})")
+                for addr in appl.get("correspondence_addresses", []):
+                    lines.append(f"      Address: {addr}")
+            lines.append("")
 
         # -- Assignment History -------------------------------------------
-        lines.append("-" * 72)
-        lines.append("  ASSIGNMENT / TRANSFER HISTORY")
-        lines.append("-" * 72)
-        for idx, asgn in enumerate(report.get("assignment_history", []), start=1):
-            lines.append(f"  Transfer #{idx}")
-            # lines.append(f"    Reel/Frame     : {asgn.get('reel_frame', 'N/A')}")
-            lines.append(f"    Received       : {asgn.get('received_date', 'N/A')}")
-            # lines.append(f"    Recorded       : {asgn.get('recorded_date', 'N/A')}")
-            # lines.append(f"    Mailed         : {asgn.get('mailed_date', 'N/A')}")
-            # lines.append(f"    Conveyance     : {asgn.get('conveyance_text', 'N/A')}")
-            for aor in asgn.get("assignors", []):
-                lines.append(f"    Assignor       : {aor.get('name', 'N/A')}  (Executed: {aor.get('execution_date', 'N/A')})")
-            for aee in asgn.get("assignees", []):
-                lines.append(f"    Assignee       : {aee.get('name', 'N/A')}")
-                if aee.get("address"):
-                    lines.append(f"      Address      : {aee['address']}")
-            for c in asgn.get("correspondence_addresses", []):
-                lines.append(f"    Correspondence : {c.get('name', 'N/A')}, {c.get('address', '')}")
-            # if asgn.get("document_url"):
-            #     lines.append(f"    Document URL   : {asgn['document_url']}")
-            lines.append("")
+        if report.get("assignment_history"):
+            lines.append("-" * 72)
+            lines.append("  ASSIGNMENT / TRANSFER HISTORY")
+            lines.append("-" * 72)
+            for idx, asgn in enumerate(report.get("assignment_history", []), start=1):
+                lines.append(f"  Transfer #{idx}")
+                # lines.append(f"    Reel/Frame     : {asgn.get('reel_frame', 'N/A')}")
+                lines.append(f"    Received       : {asgn.get('received_date', 'N/A')}")
+                # lines.append(f"    Recorded       : {asgn.get('recorded_date', 'N/A')}")
+                # lines.append(f"    Mailed         : {asgn.get('mailed_date', 'N/A')}")
+                # lines.append(f"    Conveyance     : {asgn.get('conveyance_text', 'N/A')}")
+                for aor in asgn.get("assignors", []):
+                    lines.append(f"    Assignor       : {aor.get('name', 'N/A')}  (Executed: {aor.get('execution_date', 'N/A')})")
+                for aee in asgn.get("assignees", []):
+                    lines.append(f"    Assignee       : {aee.get('name', 'N/A')}")
+                    if aee.get("address"):
+                        lines.append(f"      Address      : {aee['address']}")
+                for c in asgn.get("correspondence_addresses", []):
+                    lines.append(f"    Correspondence : {c.get('name', 'N/A')}, {c.get('address', '')}")
+                # if asgn.get("document_url"):
+                #     lines.append(f"    Document URL   : {asgn['document_url']}")
+                lines.append("")
 
         lines.append(sep)
         text = "\n".join(lines)
