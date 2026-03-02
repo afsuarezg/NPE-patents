@@ -82,18 +82,6 @@ input_mode = st.radio(
     horizontal=True,
 )
 
-lookup_mode = st.radio(
-    "Lookup by",
-    ["Application number", "Patent number (granted)"],
-    horizontal=True,
-    help=(
-        "**Application number** — the number assigned when the application was filed (e.g. 14412875). "
-        "**Patent number (granted)** — the number printed on the issued patent (e.g. 12127547)."
-    ),
-)
-
-by_patent_number = lookup_mode == "Patent number (granted)"
-
 docket_number = st.text_input(
     "Case Docket Number (optional)",
     placeholder="e.g. 2:23-cv-00123",
@@ -101,14 +89,10 @@ docket_number = st.text_input(
 )
 
 if input_mode == "Single":
-    label = "Patent number" if by_patent_number else "Application number"
-    placeholder = "e.g. 12127547" if by_patent_number else "e.g. 14412875"
-    single_code = st.text_input(label, placeholder=placeholder)
+    single_code = st.text_input("Patent number", placeholder="e.g. 12127547")
     patent_codes = [single_code.strip()] if single_code.strip() else []
 else:
-    label = "Patent numbers (one per line)" if by_patent_number else "Application numbers (one per line)"
-    placeholder = "12127547\n11234567" if by_patent_number else "14412875\n16123456\n15987654"
-    multi_codes = st.text_area(label, placeholder=placeholder, height=150)
+    multi_codes = st.text_area("Patent numbers (one per line)", placeholder="12127547\n11234567", height=150)
     patent_codes = [line.strip() for line in multi_codes.splitlines() if line.strip()]
 
 # ── Generate reports ──────────────────────────────────────────────────
@@ -116,10 +100,7 @@ if st.button("Generate Report(s)", type="primary", disabled=not patent_codes):
     for code in patent_codes:
         with st.spinner(f"Fetching report for **{code}**…"):
             try:
-                if by_patent_number:
-                    report = client.generate_report_by_patent_number(code)
-                else:
-                    report = client.generate_report(code)
+                report = client.generate_report_by_patent_number(code)
 
                 if "error" in report and len(report) == 2:
                     # generate_report returns {"application_number", "error"}
