@@ -384,22 +384,24 @@ class USPTOClient:
         lines.append("")
 
         # -- Applicants --------------------------------------------------
+        lines.append("-" * 72)
+        lines.append("  APPLICANTS")
+        lines.append("-" * 72)
         if report.get("applicants"):
-            lines.append("-" * 72)
-            lines.append("  APPLICANTS")
-            lines.append("-" * 72)
-            for idx, appl in enumerate(report.get("applicants", []), start=1):
+            for idx, appl in enumerate(report["applicants"], start=1):
                 lines.append(f"  [{idx}] {appl.get('name', 'N/A')}  (Country: {appl.get('country_code', 'N/A')})")
                 for addr in appl.get("correspondence_addresses", []):
                     lines.append(f"      Address: {addr}")
-            lines.append("")
+        else:
+            lines.append("  No information available from the API.")
+        lines.append("")
 
         # -- Assignment History -------------------------------------------
+        lines.append("-" * 72)
+        lines.append("  ASSIGNMENT / TRANSFER HISTORY")
+        lines.append("-" * 72)
         if report.get("assignment_history"):
-            lines.append("-" * 72)
-            lines.append("  ASSIGNMENT / TRANSFER HISTORY")
-            lines.append("-" * 72)
-            for idx, asgn in enumerate(report.get("assignment_history", []), start=1):
+            for idx, asgn in enumerate(report["assignment_history"], start=1):
                 lines.append(f"  Transfer #{idx}")
                 # lines.append(f"    Reel/Frame     : {asgn.get('reel_frame', 'N/A')}")
                 lines.append(f"    Received       : {asgn.get('received_date', 'N/A')}")
@@ -417,6 +419,9 @@ class USPTOClient:
                 # if asgn.get("document_url"):
                 #     lines.append(f"    Document URL   : {asgn['document_url']}")
                 lines.append("")
+        else:
+            lines.append("  No information available from the API.")
+            lines.append("")
 
         lines.append(sep)
         text = "\n".join(lines)
