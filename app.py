@@ -73,6 +73,10 @@ def get_client() -> USPTOClient:
 
 client = get_client()
 
+# ── Session state ─────────────────────────────────────────────────────
+if "reports" not in st.session_state:
+    st.session_state["reports"] = []  # list of {"code": str, "rendered": str}
+
 # ── Input section ─────────────────────────────────────────────────────
 st.subheader("Enter Patent Numbers")
 
@@ -97,14 +101,14 @@ else:
 
 # ── Generate reports ──────────────────────────────────────────────────
 if st.button("Generate Report(s)", type="primary", disabled=not patent_codes):
+    st.session_state["reports"] = []
     for code in patent_codes:
         with st.spinner(f"Fetching report for **{code}**…"):
             try:
                 report = client.generate_report_by_patent_number(code)
 
                 if "error" in report and len(report) == 2:
-                    # generate_report returns {"application_number", "error"}
-                    st.error(f"**{code}** — {report['error']}")
+                    st.session_state["reports"].append({"code": code, "error": report["error"]})
                     continue
 
                 if docket_number.strip():
@@ -112,28 +116,27 @@ if st.button("Generate Report(s)", type="primary", disabled=not patent_codes):
                     report["case_year"] = USPTOClient.parse_docket_year(docket_number)
 
                 rendered = client.print_report(report)
-
-                st.success(f"Report for {code}")
-                st.code(rendered, language="text")
-
-                # Offer a download button for each report
-                st.download_button(
-                    label=f"Download report – {code}",
-                    data=rendered,
-                    file_name=f"patent_report_{code}.txt",
-                    mime="text/plain",
-                    key=f"dl_{code}",
-                )
+                st.session_state["reports"].append({"code": code, "rendered": rendered})
 
             except USPTOClientError as exc:
-                st.error(
-                    f"**{code}** — API error {exc.status_code}: {exc.detail}"
-                )
+                st.session_state["reports"].append({"code": code, "error": f"API error {exc.status_code}: {exc.detail}"})
             except Exception as exc:
-                st.error(f"**{code}** — Unexpected error: {exc}")
-
-        st.divider()
-elif patent_codes:
-    pass  # button not clicked yet
-else:
+                st.session_state["reports"].append({"code": code, "error": f"Unexpected error: {exc}"})
+elif not patent_codes:
     st.caption("Enter at least one application number above, then click **Generate Report(s)**.")
+
+# ── Render persisted reports ───────────────────────────────────────────
+for item in st.session_state["reports"]:
+    if "error" in item:
+        st.error(f"**{item['code']}** — {item['error']}")
+    else:
+        st.success(f"Report for {item['code']}")
+        st.code(item["rendered"], language="text")
+        st.download_button(
+            label=f"Download report – {item['code']}",
+            data=item["rendered"],
+            file_name=f"patent_report_{item['code']}.txt",
+            mime="text/plain",
+            key=f"dl_{item['code']}",
+        )
+    st.divider()
