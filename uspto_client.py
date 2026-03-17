@@ -22,6 +22,8 @@ SEARCH_URL = f"{BASE_URL}/search"
 
 # USPTO ODP rate limit is ~45-60 req/min depending on tier.
 DEFAULT_DELAY_SECONDS = 1.5  # conservative delay between requests
+MAX_RETRIES = 3
+RETRY_BACKOFF_SECONDS = 10  # wait after a 429 before retrying
 
 
 class USPTOClientError(Exception):
@@ -59,6 +61,22 @@ class USPTOClient:
         )
 
     # ------------------------------------------------------------------
+    # Internal HTTP helper
+    # ------------------------------------------------------------------
+    def _get(self, url: str, params: dict | None = None) -> requests.Response:
+        """GET with automatic retry on 429 (exponential-ish backoff)."""
+        wait = RETRY_BACKOFF_SECONDS
+        for attempt in range(MAX_RETRIES):
+            response = self.session.get(url, params=params)
+            if response.status_code != 429:
+                return response
+            if attempt < MAX_RETRIES - 1:
+                logger.warning("429 Too Many Requests — retrying in %ss (attempt %d/%d)", wait, attempt + 1, MAX_RETRIES)
+                time.sleep(wait)
+                wait *= 2
+        return response  # return final 429 for caller to raise
+
+    # ------------------------------------------------------------------
     # Single application lookup
     # ------------------------------------------------------------------
     def get_application(self, application_number: str) -> dict[str, Any]:
@@ -78,7 +96,7 @@ class USPTOClient:
         url = f"{BASE_URL}/{application_number}"
         logger.info("Fetching application %s", application_number)
 
-        response = self.session.get(url)
+        response = self._get(url)
 
         if response.status_code == 200:
             return response.json()
@@ -281,7 +299,7 @@ class USPTOClient:
                 else None
             ),
             "ppubs_view_url": (
-                f"https://ppubs.uspto.gov/pubwebapp/external.html?q=({meta.get('patentNumber')})&db=USPAT&type=ids"
+                f"https://ppubs.uspto.gov/pubwebapp/external.html?q=({meta.get('patentNumber')}).pn.&db=USPAT&type=ids"
                 if meta.get("patentNumber")
                 else None
             ),
@@ -565,6 +583,7 @@ class USPTOClient:
         app_num = bag[0].get("applicationNumberText") or bag[0].get("applicationMetaData", {}).get("applicationNumberText")
         if not app_num:
             raise USPTOClientError(500, "Could not extract application number from search result")
+        time.sleep(self.delay)
         return self.generate_report(app_num)
 
     # ------------------------------------------------------------------
@@ -589,7 +608,7 @@ class USPTOClient:
         params = {"q": query, "start": start, "rows": rows}
         logger.info("Searching patents: %s", query)
 
-        response = self.session.get(SEARCH_URL, params=params)
+        response = self._get(SEARCH_URL, params=params)
 
         if response.status_code == 200:
             return response.json()
