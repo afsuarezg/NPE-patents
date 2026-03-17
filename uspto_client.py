@@ -23,12 +23,6 @@ SEARCH_URL = f"{BASE_URL}/search"
 # USPTO ODP rate limit is ~45-60 req/min depending on tier.
 DEFAULT_DELAY_SECONDS = 1.5  # conservative delay between requests
 
-PPUBS_REQUEST_TOKEN = (
-    "eyJzdWIiOiJmMjU0MmQyYy1jNDhhLTRmMzQtOWM3Mi04NjJjYTE2Y2ZlMzkiLC"
-    "J2ZXIiOiIzNThmM2FjZC01YmNkLTQwNDgtODY5Yy00NjlhZmQ4N2JhYmQiLCJl"
-    "eHAiOjB9"
-)
-
 
 class USPTOClientError(Exception):
     """Custom exception for USPTO API errors."""
@@ -282,8 +276,7 @@ class USPTOClient:
             "application_status": meta.get("applicationStatusDescriptionText"),
             "patent_number": meta.get("patentNumber"),
             "ppubs_url": (
-                f"https://ppubs.uspto.gov/api/patents/html/{meta.get('patentNumber')}"
-                f"?source=USPAT&requestToken={PPUBS_REQUEST_TOKEN}"
+                f"https://image-ppubs.uspto.gov/dirsearch-public/print/downloadPdf/{meta.get('patentNumber')}"
                 if meta.get("patentNumber")
                 else None
             ),

@@ -137,7 +137,7 @@ for item in st.session_state["reports"]:
         st.success(f"Report for {item['code']}")
         st.code(item["rendered"], language="text")
         if item.get("ppubs_url"):
-            st.link_button("View Full Text on USPTO", item["ppubs_url"])
+            st.link_button("Download PDF from USPTO", item["ppubs_url"])
         st.download_button(
             label=f"Download report – {item['code']}",
             data=item["rendered"],
