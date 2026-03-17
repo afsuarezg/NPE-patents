@@ -490,7 +490,7 @@ class USPTOClient:
                 addr.get("postalAddressCategory"),
             ]
             results.append(", ".join(p for p in parts if p))
-        return results
+        return results[:1]
 
     @staticmethod
     def _format_flat_address(addr: dict[str, Any]) -> str:
