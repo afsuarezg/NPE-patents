@@ -317,6 +317,8 @@ class USPTOClient:
             lines.append(f"  USPTO PDF         : {report['ppubs_url']}")
         if report.get("ppubs_view_url"):
             lines.append(f"  USPTO Viewer      : {report['ppubs_view_url']}")
+        if report.get("patent_number"):
+            lines.append(f"  Google Patents     : https://patents.google.com/patent/US{report['patent_number']}")
         lines.append("")
 
         # -- Litigation Context (optional) --------------------------------
@@ -386,7 +388,10 @@ class USPTOClient:
         lines.append("  INVENTORS")
         lines.append("-" * 72)
         for idx, inv in enumerate(report.get("inventors", []), start=1):
-            lines.append(f"  [{idx}] {inv.get('name', 'N/A')}  (Country: {inv.get('country_code', 'N/A')})")
+            name = inv.get('name', 'N/A')
+            country = inv.get('country_code')
+            suffix = f"  (Country: {country})" if country else ""
+            lines.append(f"  [{idx}] {name}{suffix}")
             seen_addrs: set[str] = set()
             for addr in inv.get("correspondence_addresses", []):
                 # Strip trailing category labels (e.g. "residence", "postal")
@@ -404,7 +409,10 @@ class USPTOClient:
         lines.append("-" * 72)
         if report.get("applicants"):
             for idx, appl in enumerate(report["applicants"], start=1):
-                lines.append(f"  [{idx}] {appl.get('name', 'N/A')}  (Country: {appl.get('country_code', 'N/A')})")
+                name = appl.get('name', 'N/A')
+                country = appl.get('country_code')
+                suffix = f"  (Country: {country})" if country else ""
+                lines.append(f"  [{idx}] {name}{suffix}")
                 for addr in appl.get("correspondence_addresses", []):
                     lines.append(f"      Address: {addr}")
         else:

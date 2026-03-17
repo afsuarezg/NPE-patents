@@ -80,24 +80,18 @@ if "reports" not in st.session_state:
 # ── Input section ─────────────────────────────────────────────────────
 st.subheader("Enter Patent Numbers")
 
-input_mode = st.radio(
-    "Input mode",
-    ["Single", "Multiple"],
-    horizontal=True,
-)
-
 docket_number = st.text_input(
     "Case Docket Number (optional)",
     placeholder="e.g. 2:23-cv-00123",
     help="US federal court PACER docket number. If provided, the report will include a Litigation Context section showing how many years before the lawsuit the patent was last active.",
 )
 
-if input_mode == "Single":
-    single_code = st.text_input("Patent number", placeholder="e.g. 12127547")
-    patent_codes = [single_code.strip()] if single_code.strip() else []
-else:
-    multi_codes = st.text_area("Patent numbers (one per line)", placeholder="12127547\n11234567", height=150)
-    patent_codes = [line.strip() for line in multi_codes.splitlines() if line.strip()]
+multi_codes = st.text_area(
+    "Patent number(s) — one per line",
+    placeholder="12127547\n11234567",
+    height=100,
+)
+patent_codes = [line.strip() for line in multi_codes.splitlines() if line.strip()]
 
 # ── Generate reports ──────────────────────────────────────────────────
 if st.button("Generate Report(s)", type="primary", disabled=not patent_codes):
@@ -137,12 +131,15 @@ for item in st.session_state["reports"]:
     else:
         st.success(f"Report for {item['code']}")
         st.code(item["rendered"], language="text")
-        if item.get("ppubs_url") or item.get("ppubs_view_url"):
-            col1, col2 = st.columns(2)
-            if item.get("ppubs_view_url"):
-                col1.link_button("View on USPTO", item["ppubs_view_url"])
-            if item.get("ppubs_url"):
-                col2.link_button("Download PDF from USPTO", item["ppubs_url"])
+        col1, col2, col3 = st.columns(3)
+        if item.get("ppubs_view_url"):
+            col1.link_button("View on USPTO", item["ppubs_view_url"])
+        if item.get("ppubs_url"):
+            col2.link_button("Download PDF from USPTO", item["ppubs_url"])
+        col3.link_button(
+            "View on Google Patents",
+            f"https://patents.google.com/patent/US{item['code']}",
+        )
         st.download_button(
             label=f"Download report – {item['code']}",
             data=item["rendered"],
