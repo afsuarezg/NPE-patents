@@ -490,8 +490,6 @@ class USPTOClient:
         results: list[str] = []
         for addr in address_bag:
             parts = [
-                addr.get("nameLineOneText"),
-                addr.get("nameLineTwoText"),
                 addr.get("cityName"),
                 addr.get("geographicRegionName") or addr.get("geographicRegionCode"),
                 addr.get("countryName") or addr.get("countryCode"),
