@@ -120,6 +120,7 @@ if st.button("Generate Report(s)", type="primary", disabled=not patent_codes):
                     "code": code,
                     "rendered": rendered,
                     "ppubs_url": report.get("ppubs_url"),
+                    "ppubs_view_url": report.get("ppubs_view_url"),
                 })
 
             except USPTOClientError as exc:
@@ -136,8 +137,12 @@ for item in st.session_state["reports"]:
     else:
         st.success(f"Report for {item['code']}")
         st.code(item["rendered"], language="text")
-        if item.get("ppubs_url"):
-            st.link_button("Download PDF from USPTO", item["ppubs_url"])
+        if item.get("ppubs_url") or item.get("ppubs_view_url"):
+            col1, col2 = st.columns(2)
+            if item.get("ppubs_view_url"):
+                col1.link_button("View on USPTO", item["ppubs_view_url"])
+            if item.get("ppubs_url"):
+                col2.link_button("Download PDF from USPTO", item["ppubs_url"])
         st.download_button(
             label=f"Download report – {item['code']}",
             data=item["rendered"],

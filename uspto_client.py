@@ -280,6 +280,11 @@ class USPTOClient:
                 if meta.get("patentNumber")
                 else None
             ),
+            "ppubs_view_url": (
+                f"https://ppubs.uspto.gov/pubwebapp/external.html?q=({meta.get('patentNumber')})&db=USPAT&type=ids"
+                if meta.get("patentNumber")
+                else None
+            ),
             "first_inventor_name": meta.get("firstInventorName"),
             "first_applicant_name": meta.get("firstApplicantName"),
             "inventors": inventors,
@@ -309,7 +314,9 @@ class USPTOClient:
         lines.append(f"  Application Status: {report.get('application_status', 'N/A')}")
         lines.append(f"  Patent Number     : {report.get('patent_number', 'N/A')}")
         if report.get("ppubs_url"):
-            lines.append(f"  USPTO Full Text   : {report['ppubs_url']}")
+            lines.append(f"  USPTO PDF         : {report['ppubs_url']}")
+        if report.get("ppubs_view_url"):
+            lines.append(f"  USPTO Viewer      : {report['ppubs_view_url']}")
         lines.append("")
 
         # -- Litigation Context (optional) --------------------------------
