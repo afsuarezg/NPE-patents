@@ -116,7 +116,11 @@ if st.button("Generate Report(s)", type="primary", disabled=not patent_codes):
                     report["case_year"] = USPTOClient.parse_docket_year(docket_number)
 
                 rendered = client.print_report(report)
-                st.session_state["reports"].append({"code": code, "rendered": rendered})
+                st.session_state["reports"].append({
+                    "code": code,
+                    "rendered": rendered,
+                    "ppubs_url": report.get("ppubs_url"),
+                })
 
             except USPTOClientError as exc:
                 st.session_state["reports"].append({"code": code, "error": f"API error {exc.status_code}: {exc.detail}"})
@@ -132,6 +136,8 @@ for item in st.session_state["reports"]:
     else:
         st.success(f"Report for {item['code']}")
         st.code(item["rendered"], language="text")
+        if item.get("ppubs_url"):
+            st.link_button("View Full Text on USPTO", item["ppubs_url"])
         st.download_button(
             label=f"Download report – {item['code']}",
             data=item["rendered"],

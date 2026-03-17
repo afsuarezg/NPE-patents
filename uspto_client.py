@@ -23,6 +23,12 @@ SEARCH_URL = f"{BASE_URL}/search"
 # USPTO ODP rate limit is ~45-60 req/min depending on tier.
 DEFAULT_DELAY_SECONDS = 1.5  # conservative delay between requests
 
+PPUBS_REQUEST_TOKEN = (
+    "eyJzdWIiOiJmMjU0MmQyYy1jNDhhLTRmMzQtOWM3Mi04NjJjYTE2Y2ZlMzkiLC"
+    "J2ZXIiOiIzNThmM2FjZC01YmNkLTQwNDgtODY5Yy00NjlhZmQ4N2JhYmQiLCJl"
+    "eHAiOjB9"
+)
+
 
 class USPTOClientError(Exception):
     """Custom exception for USPTO API errors."""
@@ -165,6 +171,7 @@ class USPTOClient:
             - ``effective_filing_date`` (str | None)
             - ``application_status`` (str | None)
             - ``patent_number`` (str | None)
+            - ``ppubs_url`` (str | None)
             - ``inventors`` (list[dict])
             - ``applicants`` (list[dict])
             - ``assignment_history`` (list[dict])
@@ -274,6 +281,12 @@ class USPTOClient:
             "effective_filing_date": meta.get("effectiveFilingDate"),
             "application_status": meta.get("applicationStatusDescriptionText"),
             "patent_number": meta.get("patentNumber"),
+            "ppubs_url": (
+                f"https://ppubs.uspto.gov/api/patents/html/{meta.get('patentNumber')}"
+                f"?source=USPAT&requestToken={PPUBS_REQUEST_TOKEN}"
+                if meta.get("patentNumber")
+                else None
+            ),
             "first_inventor_name": meta.get("firstInventorName"),
             "first_applicant_name": meta.get("firstApplicantName"),
             "inventors": inventors,
@@ -302,6 +315,8 @@ class USPTOClient:
         lines.append(f"  Effective Filing  : {report.get('effective_filing_date', 'N/A')}")
         lines.append(f"  Application Status: {report.get('application_status', 'N/A')}")
         lines.append(f"  Patent Number     : {report.get('patent_number', 'N/A')}")
+        if report.get("ppubs_url"):
+            lines.append(f"  USPTO Full Text   : {report['ppubs_url']}")
         lines.append("")
 
         # -- Litigation Context (optional) --------------------------------
@@ -416,8 +431,8 @@ class USPTOClient:
                         lines.append(f"      Address      : {aee['address']}")
                 for c in asgn.get("correspondence_addresses", []):
                     lines.append(f"    Correspondence : {c.get('name', 'N/A')}, {c.get('address', '')}")
-                # if asgn.get("document_url"):
-                #     lines.append(f"    Document URL   : {asgn['document_url']}")
+                if asgn.get("document_url"):
+                    lines.append(f"    Document URL   : {asgn['document_url']}")
                 lines.append("")
         else:
             lines.append("  No information available from the API.")
