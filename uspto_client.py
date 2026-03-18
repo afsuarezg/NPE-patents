@@ -434,7 +434,7 @@ class USPTOClient:
                 for addr in appl.get("correspondence_addresses", []):
                     lines.append(f"      Address: {addr}")
         else:
-            lines.append("  No information available from the API.")
+            lines.append("  No information available from the API. In this case, the applicant is the inventor.")
         lines.append("")
 
         # -- Assignment History -------------------------------------------
@@ -461,7 +461,7 @@ class USPTOClient:
                     lines.append(f"    Document URL   : {asgn['document_url']}")
                 lines.append("")
         else:
-            lines.append("  No information available from the API.")
+            lines.append("  No information available from the API. In this case, the assignee is the applicant.")
             lines.append("")
 
         lines.append(sep)
