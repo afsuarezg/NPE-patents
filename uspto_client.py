@@ -1063,7 +1063,7 @@ class USPTOClient:
             lines.append("  FOREIGN PRIORITY CLAIMS")
             lines.append(sec)
             for fp in foreign_priority:
-                parts = [fp.get("country", "N/A")]
+                parts = [fp.get("country") or "N/A"]
                 if fp.get("app_num"):
                     parts.append(f"App. No. {fp['app_num']}")
                 if fp.get("filing_date"):
