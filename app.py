@@ -86,6 +86,11 @@ docket_number = st.text_input(
     help="US federal court PACER docket number. If provided, the report will include a Litigation Context section showing how many years before the lawsuit the patent was last active.",
 )
 
+full_report = st.toggle(
+    "Full report (include classifications, continuity, attorneys, PTA, transactions, documents)",
+    value=False,
+)
+
 multi_codes = st.text_area(
     "Patent number(s) — one per line",
     placeholder="12127547\n11234567",
@@ -99,7 +104,10 @@ if st.button("Generate Report(s)", type="primary", disabled=not patent_codes):
     for code in patent_codes:
         with st.spinner(f"Fetching report for **{code}**…"):
             try:
-                report = client.generate_report_by_patent_number(code)
+                if full_report:
+                    report = client.generate_full_report_by_patent_number(code)
+                else:
+                    report = client.generate_report_by_patent_number(code)
 
                 if "error" in report and len(report) == 2:
                     st.session_state["reports"].append({"code": code, "error": report["error"]})
@@ -109,7 +117,7 @@ if st.button("Generate Report(s)", type="primary", disabled=not patent_codes):
                     report["docket_number"] = docket_number.strip()
                     report["case_year"] = USPTOClient.parse_docket_year(docket_number)
 
-                rendered = client.print_report(report)
+                rendered = client.print_full_report(report) if full_report else client.print_report(report)
                 st.session_state["reports"].append({
                     "code": code,
                     "rendered": rendered,

@@ -5,7 +5,15 @@
       "WebFetch(domain:developer.uspto.gov)",
       "WebSearch",
       "WebFetch(domain:data.uspto.gov)",
-      "Bash(grep -r \"assignment\" \"/c/Users/Andres.DESKTOP-D77KM25/OneDrive - Stanford/Laboral/Trabajos dependientes/NPE/NPE_USTPO\"/*.py)"
+      "Bash(grep -r \"assignment\" \"/c/Users/Andres.DESKTOP-D77KM25/OneDrive - Stanford/Laboral/Trabajos dependientes/NPE/NPE_USTPO\"/*.py)",
+      "Bash(python -c \":*)",
+      "Bash(grep -E \"\\\\.py$|\\\\.md$|\\\\.json$|\\\\.txt$\")",
+      "WebFetch(domain:search.patentsview.org)",
+      "WebFetch(domain:patent-client.readthedocs.io)",
+      "WebFetch(domain:github.com)",
+      "WebFetch(domain:catalog.data.gov)",
+      "WebFetch(domain:pyuspto.readthedocs.io)",
+      "WebFetch(domain:raw.githubusercontent.com)"
     ]
   }
 }
