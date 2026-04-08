@@ -62,7 +62,6 @@ with col_logout:
 st.divider()
 
 # ── Initialize the USPTO client (cached across reruns) ────────────────
-@st.cache_resource
 def get_client() -> USPTOClient:
     api_key = os.getenv("USPTO_API_KEY")
     if not api_key:
@@ -82,17 +81,27 @@ st.subheader("Enter Patent Numbers")
 
 docket_number = st.text_input(
     "Case Docket Number (optional)",
+    value="2:24-cv-00887",
     placeholder="e.g. 2:23-cv-00123",
     help="US federal court PACER docket number. If provided, the report will include a Litigation Context section showing how many years before the lawsuit the patent was last active.",
 )
 
-full_report = st.toggle(
-    "Full report (include classifications, continuity, attorneys, PTA, transactions, documents)",
-    value=False,
+report_mode = st.radio(
+    "Report detail level",
+    options=["Standard", "Full", "Complete"],
+    index=0,
+    horizontal=True,
+    help=(
+        "**Standard** — inventors, applicants, assignment history, filing dates, status.  "
+        "**Full** — adds classifications, continuity, attorneys, PTA, transactions, documents.  "
+        "**Complete** — everything in the API: correspondence addresses, record attorney/POA, "
+        "prosecution events, document metadata, and enhanced assignment details."
+    ),
 )
 
 multi_codes = st.text_area(
     "Patent number(s) — one per line",
+    value="10686871\n10893095\n11695823\n12113850\n12113851\n12126673\n12126674",
     placeholder="12127547\n11234567",
     height=100,
 )
@@ -104,7 +113,9 @@ if st.button("Generate Report(s)", type="primary", disabled=not patent_codes):
     for code in patent_codes:
         with st.spinner(f"Fetching report for **{code}**…"):
             try:
-                if full_report:
+                if report_mode == "Complete":
+                    report = client.generate_complete_report_by_patent_number(code)
+                elif report_mode == "Full":
                     report = client.generate_full_report_by_patent_number(code)
                 else:
                     report = client.generate_report_by_patent_number(code)
@@ -117,7 +128,12 @@ if st.button("Generate Report(s)", type="primary", disabled=not patent_codes):
                     report["docket_number"] = docket_number.strip()
                     report["case_year"] = USPTOClient.parse_docket_year(docket_number)
 
-                rendered = client.print_full_report(report) if full_report else client.print_report(report)
+                if report_mode == "Complete":
+                    rendered = client.print_complete_report(report)
+                elif report_mode == "Full":
+                    rendered = client.print_full_report(report)
+                else:
+                    rendered = client.print_report(report)
                 st.session_state["reports"].append({
                     "code": code,
                     "rendered": rendered,

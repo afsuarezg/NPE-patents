@@ -508,6 +508,272 @@ class USPTOClient:
         return report
 
     # ------------------------------------------------------------------
+    # Complete report generation (every field in PatentDataResponse)
+    # ------------------------------------------------------------------
+    def generate_complete_report(self, application_number: str) -> dict[str, Any]:
+        """
+        Build the most comprehensive report for a patent application, extracting
+        every field available in the ``PatentDataResponse`` returned by
+        ``GET /api/v1/patent/applications/{applicationNumberText}``.
+
+        Extends :meth:`generate_full_report` by additionally capturing:
+
+        * Top-level ``correspondenceAddressBag`` — application-level
+          correspondence addresses separate from inventors/applicants.
+        * ``recordAttorney`` — full power-of-attorney record including firm
+          addresses, telecommunications data, and individual attorney entries
+          from both ``powerOfAttorneyBag`` and ``attorneyBag``.
+        * ``parentContinuityBag`` / ``childContinuityBag`` — parsed directly
+          from the top-level response bags, including status descriptions and
+          patent numbers for related applications.
+        * ``eventDataBag`` — chronological prosecution event log with event
+          codes and descriptions.
+        * ``pgpubDocumentMetaData`` and ``grantDocumentMetaData`` — raw
+          document metadata for the pre-grant publication and the grant.
+        * Enhanced assignment entries including ``reel_number``,
+          ``frame_number``, ``image_available``, ``page_count``, and
+          ``domestic_representative`` fields.
+
+        Args:
+            application_number: The application number without spaces or
+                special characters (e.g. ``"14412875"``).
+
+        Returns:
+            A dict containing all keys from :meth:`generate_full_report` plus:
+
+            - ``correspondence_addresses`` (list[dict]) — application-level
+              correspondence addresses with name, address, and category.
+            - ``record_attorney`` (dict) — full POA record with
+              ``patron_id``, ``organization_name``, ``correspondence_addresses``,
+              ``telecom``, ``power_of_attorney`` list, and ``attorneys`` list.
+            - ``events`` (list[dict]) — prosecution events sorted by date,
+              each with ``code``, ``description``, and ``date``.
+            - ``pgpub_document_metadata`` (dict | None) — raw pre-grant
+              publication document metadata from the API.
+            - ``grant_document_metadata`` (dict | None) — raw grant document
+              metadata from the API.
+
+            Each entry in ``assignment_history`` gains: ``reel_number``,
+            ``frame_number``, ``image_available``, ``page_count``, and
+            ``domestic_representative`` keys (relative to
+            :meth:`generate_full_report`).
+
+        Raises:
+            USPTOClientError: On non-200 responses from the API.
+        """
+        raw = self.get_application(application_number)
+
+        wrapper_bag = raw.get("patentFileWrapperDataBag", [])
+        if not wrapper_bag:
+            return {"application_number": application_number, "error": "No data returned"}
+
+        app_data = wrapper_bag[0]
+        meta: dict[str, Any] = app_data.get("applicationMetaData", {})
+
+        # -- Inventors ---------------------------------------------------
+        inventors = []
+        for inv in meta.get("inventorBag", []):
+            inventors.append({
+                "name": self._format_person_name(inv),
+                "country_code": inv.get("countryCode"),
+                "correspondence_addresses": self._extract_correspondence_addresses(
+                    inv.get("correspondenceAddressBag", [])
+                ),
+            })
+
+        # -- Applicants --------------------------------------------------
+        applicants = []
+        for appl in meta.get("applicantBag", []):
+            applicants.append({
+                "name": appl.get("applicantNameText") or self._format_person_name(appl),
+                "country_code": appl.get("countryCode"),
+                "correspondence_addresses": self._extract_correspondence_addresses(
+                    appl.get("correspondenceAddressBag", [])
+                ),
+            })
+
+        # -- Enhanced assignment history (adds domestic rep, image flag, counts)
+        assignment_history = []
+        for assignment in app_data.get("assignmentBag", []):
+            assignors = [
+                {"name": a.get("assignorName"), "execution_date": a.get("executionDate")}
+                for a in assignment.get("assignorBag", [])
+            ]
+            assignees = []
+            for ae in assignment.get("assigneeBag", []):
+                addr = ae.get("assigneeAddress", {})
+                assignees.append({
+                    "name": ae.get("assigneeNameText"),
+                    "address": self._format_flat_address(addr),
+                })
+            raw_corr = assignment.get("correspondenceAddress", [])
+            if isinstance(raw_corr, dict):
+                raw_corr = [raw_corr]
+            elif not isinstance(raw_corr, list):
+                raw_corr = []
+            corr_addrs = [
+                {
+                    "name": c.get("correspondentNameText"),
+                    "address": ", ".join(filter(None, [
+                        c.get("addressLineOneText"),
+                        c.get("addressLineTwoText"),
+                        c.get("addressLineThreeText"),
+                        c.get("addressLineFourText"),
+                    ])),
+                }
+                for c in raw_corr
+            ]
+            dom_rep_raw = assignment.get("domesticRepresentative") or {}
+            domestic_representative = None
+            if dom_rep_raw and any(
+                dom_rep_raw.get(k) for k in ("name", "addressLineOneText", "cityName")
+            ):
+                domestic_representative = {
+                    "name": dom_rep_raw.get("name"),
+                    "address": self._format_flat_address(dom_rep_raw),
+                    "email": dom_rep_raw.get("emailAddress"),
+                }
+            assignment_history.append({
+                "reel_frame": assignment.get("reelAndFrameNumber"),
+                "reel_number": assignment.get("reelNumber"),
+                "frame_number": assignment.get("frameNumber"),
+                "received_date": assignment.get("assignmentReceivedDate"),
+                "recorded_date": assignment.get("assignmentRecordedDate"),
+                "mailed_date": assignment.get("assignmentMailedDate"),
+                "conveyance_text": assignment.get("conveyanceText"),
+                "page_count": assignment.get("pageTotalQuantity"),
+                "image_available": assignment.get("imageAvailableStatusCode"),
+                "assignors": assignors,
+                "assignees": assignees,
+                "correspondence_addresses": corr_addrs,
+                "domestic_representative": domestic_representative,
+                "document_url": assignment.get("assignmentDocumentLocationURI"),
+            })
+        assignment_history.sort(key=lambda a: a.get("recorded_date") or "")
+
+        patent_number = meta.get("patentNumber")
+
+        # -- Top-level correspondence addresses --------------------------
+        top_correspondence = []
+        for addr in app_data.get("correspondenceAddressBag", []):
+            top_correspondence.append({
+                "name": addr.get("nameLineOneText"),
+                "name_two": addr.get("nameLineTwoText"),
+                "address": ", ".join(filter(None, [
+                    addr.get("addressLineOneText"),
+                    addr.get("addressLineTwoText"),
+                    addr.get("cityName"),
+                    addr.get("geographicRegionName") or addr.get("geographicRegionCode"),
+                    addr.get("postalCode"),
+                    addr.get("countryName") or addr.get("countryCode"),
+                ])),
+                "category": addr.get("postalAddressCategory"),
+            })
+
+        # -- Continuity: parsed directly from parent/child bags ----------
+        parent_apps = []
+        for p in app_data.get("parentContinuityBag", []):
+            parent_apps.append({
+                "app_num": p.get("parentApplicationNumberText"),
+                "patent_number": p.get("parentPatentNumber"),
+                "relationship": (
+                    p.get("claimParentageTypeCodeDescriptionText")
+                    or p.get("claimParentageTypeCode")
+                ),
+                "filing_date": p.get("parentApplicationFilingDate"),
+                "status": p.get("parentApplicationStatusDescriptionText"),
+                "first_inventor_to_file": p.get("firstInventorToFileIndicator"),
+            })
+        child_apps = []
+        for c in app_data.get("childContinuityBag", []):
+            child_apps.append({
+                "app_num": c.get("childApplicationNumberText"),
+                "patent_number": c.get("childPatentNumber"),
+                "relationship": (
+                    c.get("claimParentageTypeCodeDescriptionText")
+                    or c.get("claimParentageTypeCode")
+                ),
+                "filing_date": c.get("childApplicationFilingDate"),
+                "status": c.get("childApplicationStatusDescriptionText"),
+                "first_inventor_to_file": c.get("firstInventorToFileIndicator"),
+            })
+
+        report: dict[str, Any] = {
+            # ---- Core fields (same as generate_report) ------------------
+            "application_number": application_number,
+            "invention_title": meta.get("inventionTitle"),
+            "filing_date": meta.get("filingDate"),
+            "effective_filing_date": meta.get("effectiveFilingDate"),
+            "application_status": meta.get("applicationStatusDescriptionText"),
+            "patent_number": patent_number,
+            "ppubs_url": (
+                f"https://image-ppubs.uspto.gov/dirsearch-public/print/downloadPdf/{patent_number}"
+                if patent_number else None
+            ),
+            "ppubs_view_url": (
+                f"https://ppubs.uspto.gov/pubwebapp/external.html?q=({patent_number}).pn.&db=USPAT&type=ids"
+                if patent_number else None
+            ),
+            "first_inventor_name": meta.get("firstInventorName"),
+            "first_applicant_name": meta.get("firstApplicantName"),
+            "inventors": inventors,
+            "applicants": applicants,
+            "assignment_history": assignment_history,
+            # ---- Extended metadata (same as generate_full_report) -------
+            "grant_date": meta.get("grantDate"),
+            "publication_number": meta.get("earliestPublicationNumber"),
+            "publication_date": meta.get("earliestPublicationDate"),
+            "application_type": (
+                meta.get("applicationTypeLabelName") or meta.get("applicationTypeCode")
+            ),
+            "confirmation_number": meta.get("applicationConfirmationNumber"),
+            "attorney_docket_number": meta.get("docketNumber"),
+            "art_unit": meta.get("groupArtUnitNumber"),
+            "cpc_classifications": self._extract_classifications(
+                meta.get("cpcClassificationBag", [])
+            ),
+            "uspc_classifications": self._extract_classifications(
+                meta.get("uspcClassificationBag", [])
+            ),
+            "ipc_classifications": self._extract_classifications(
+                meta.get("ipcClassificationBag", [])
+            ),
+            "entity_status": meta.get("businessEntityStatusCategory"),
+            "first_inventor_to_file": meta.get("firstInventorToFileIndicator"),
+            "customer_number": meta.get("customerNumber"),
+            "patent_term_adjustment": self._extract_pta(
+                app_data.get("patentTermAdjustmentData", {})
+            ),
+            "attorneys": self._extract_attorneys(
+                app_data.get("attorneyBag", [])
+            ),
+            "foreign_priority": self._extract_foreign_priority(
+                app_data.get("foreignPriorityBag", [])
+            ),
+            "transactions": self._extract_transactions(
+                app_data.get("transactionBag", [])
+            ),
+            "documents": self._extract_documents(
+                app_data.get("documentBag", [])
+            ),
+            # ---- Complete-only fields -----------------------------------
+            "continuity": {
+                "parent_applications": parent_apps,
+                "child_applications": child_apps,
+            },
+            "correspondence_addresses": top_correspondence,
+            "record_attorney": self._extract_record_attorney(
+                app_data.get("recordAttorney", {})
+            ),
+            "events": self._extract_events(
+                app_data.get("eventDataBag", [])
+            ),
+            "pgpub_document_metadata": app_data.get("pgpubDocumentMetaData") or None,
+            "grant_document_metadata": app_data.get("grantDocumentMetaData") or None,
+        }
+        return report
+
+    # ------------------------------------------------------------------
     # Report pretty-printing
     # ------------------------------------------------------------------
     def print_report(self, report: dict[str, Any]) -> str:
@@ -808,6 +1074,133 @@ class USPTOClient:
         lines.append(sep)
         return "\n".join(lines)
 
+    def print_complete_report(self, report: dict[str, Any]) -> str:
+        """
+        Return a human-readable, plain-text rendering of a complete report dict
+        produced by :meth:`generate_complete_report`.
+
+        Builds on :meth:`print_full_report` and appends sections for
+        application-level correspondence addresses, the record attorney / POA
+        record, and the prosecution event log.  Raw document metadata
+        (``pgpub_document_metadata``, ``grant_document_metadata``) is
+        summarised if present.
+        """
+        sep = "=" * 72
+        sec = "-" * 72
+
+        base = self.print_full_report(report)
+        lines = base.split("\n")
+        if lines and lines[-1] == sep:
+            lines.pop()
+
+        # -- Application Correspondence Addresses ------------------------
+        corr_addrs = report.get("correspondence_addresses") or []
+        if corr_addrs:
+            lines.append(sec)
+            lines.append("  APPLICATION CORRESPONDENCE ADDRESSES")
+            lines.append(sec)
+            for addr in corr_addrs:
+                name = addr.get("name") or ""
+                name2 = addr.get("name_two") or ""
+                address = addr.get("address") or ""
+                category = addr.get("category") or ""
+                label = f"  {name}"
+                if name2:
+                    label += f" / {name2}"
+                lines.append(label)
+                if address:
+                    lines.append(f"    Address  : {address}")
+                if category:
+                    lines.append(f"    Category : {category}")
+            lines.append("")
+
+        # -- Record Attorney / Power of Attorney -------------------------
+        rec_att = report.get("record_attorney") or {}
+        if rec_att and (
+            rec_att.get("patron_id")
+            or rec_att.get("power_of_attorney")
+            or rec_att.get("attorneys")
+        ):
+            lines.append(sec)
+            lines.append("  RECORD ATTORNEY / POWER OF ATTORNEY")
+            lines.append(sec)
+            if rec_att.get("patron_id"):
+                lines.append(f"  Customer No.      : {rec_att['patron_id']}")
+            if rec_att.get("organization_name"):
+                lines.append(f"  Organization      : {rec_att['organization_name']}")
+            for ca in rec_att.get("correspondence_addresses") or []:
+                if ca.get("name"):
+                    lines.append(f"  Firm              : {ca['name']}")
+                if ca.get("address"):
+                    lines.append(f"  Firm Address      : {ca['address']}")
+            for tel in rec_att.get("telecom") or []:
+                num = tel.get("number", "")
+                ext = f" x{tel['extension']}" if tel.get("extension") else ""
+                lines.append(f"  Phone             : {num}{ext}")
+            poa_list = rec_att.get("power_of_attorney") or []
+            if poa_list:
+                lines.append("  Power of Attorney:")
+                for att in poa_list:
+                    reg = f"  (Reg. {att['registration_number']})" if att.get("registration_number") else ""
+                    active = f"  [{att['active']}]" if att.get("active") else ""
+                    lines.append(f"    {att.get('name', 'N/A')}{reg}{active}")
+                    for addr in att.get("addresses") or []:
+                        if addr.get("firm"):
+                            lines.append(f"      Firm    : {addr['firm']}")
+                        if addr.get("address"):
+                            lines.append(f"      Address : {addr['address']}")
+                    for tel in att.get("telecom") or []:
+                        num = tel.get("number", "")
+                        ext = f" x{tel['extension']}" if tel.get("extension") else ""
+                        lines.append(f"      Phone   : {num}{ext}")
+            att_list = rec_att.get("attorneys") or []
+            if att_list:
+                lines.append("  Attorneys of Record:")
+                for att in att_list:
+                    reg = f"  (Reg. {att['registration_number']})" if att.get("registration_number") else ""
+                    active = f"  [{att['active']}]" if att.get("active") else ""
+                    lines.append(f"    {att.get('name', 'N/A')}{reg}{active}")
+            lines.append("")
+
+        # -- Prosecution Events ------------------------------------------
+        events = report.get("events") or []
+        if events:
+            lines.append(sec)
+            lines.append("  PROSECUTION EVENTS")
+            lines.append(sec)
+            for ev in events:
+                date = ev.get("date") or "N/A"
+                code = ev.get("code") or ""
+                desc = ev.get("description") or ""
+                code_str = f"  [{code}]" if code else ""
+                lines.append(f"  {date}{code_str}  {desc}")
+            lines.append("")
+
+        # -- Pre-Grant Publication Metadata ------------------------------
+        pgpub = report.get("pgpub_document_metadata") or {}
+        if pgpub:
+            lines.append(sec)
+            lines.append("  PRE-GRANT PUBLICATION METADATA")
+            lines.append(sec)
+            for key, val in pgpub.items():
+                if val is not None:
+                    lines.append(f"  {key}: {val}")
+            lines.append("")
+
+        # -- Grant Document Metadata -------------------------------------
+        grant_doc = report.get("grant_document_metadata") or {}
+        if grant_doc:
+            lines.append(sec)
+            lines.append("  GRANT DOCUMENT METADATA")
+            lines.append(sec)
+            for key, val in grant_doc.items():
+                if val is not None:
+                    lines.append(f"  {key}: {val}")
+            lines.append("")
+
+        lines.append(sep)
+        return "\n".join(lines)
+
     # ------------------------------------------------------------------
     # Static helpers
     # ------------------------------------------------------------------
@@ -936,6 +1329,99 @@ class USPTOClient:
                 "customer_number": att.get("customerNumber"),
             })
         return attorneys
+
+    @staticmethod
+    def _extract_record_attorney(data: dict[str, Any]) -> dict[str, Any]:
+        """Extract the full recordAttorney structure (POA + attorney bags)."""
+        if not data:
+            return {}
+        cust = data.get("customerNumberCorrespondenceData", {})
+
+        poa_addresses = [
+            {
+                "name": addr.get("nameLineOneText"),
+                "address": ", ".join(filter(None, [
+                    addr.get("addressLineOneText"),
+                    addr.get("addressLineTwoText"),
+                    addr.get("cityName"),
+                    addr.get("geographicRegionName") or addr.get("geographicRegionCode"),
+                    addr.get("postalCode"),
+                    addr.get("countryName") or addr.get("countryCode"),
+                ])),
+            }
+            for addr in cust.get("powerOfAttorneyAddressBag", [])
+        ]
+
+        telecom = [
+            {
+                "number": tel.get("telecommunicationNumber"),
+                "extension": tel.get("extensionNumber"),
+                "type": tel.get("telecomTypeCode"),
+            }
+            for tel in cust.get("telecommunicationAddressBag", [])
+        ]
+
+        def _build_att(att: dict[str, Any]) -> dict[str, Any]:
+            name = " ".join(filter(None, [
+                att.get("namePrefix"),
+                att.get("firstName"),
+                att.get("middleName"),
+                att.get("lastName"),
+                att.get("nameSuffix"),
+            ])) or att.get("preferredName") or "N/A"
+            addresses = [
+                {
+                    "firm": addr.get("nameLineOneText"),
+                    "address": ", ".join(filter(None, [
+                        addr.get("addressLineOneText"),
+                        addr.get("addressLineTwoText"),
+                        addr.get("cityName"),
+                        addr.get("geographicRegionName") or addr.get("geographicRegionCode"),
+                        addr.get("postalCode"),
+                        addr.get("countryName") or addr.get("countryCode"),
+                    ])),
+                }
+                for addr in att.get("attorneyAddressBag", [])
+            ]
+            att_telecom = [
+                {
+                    "number": tel.get("telecommunicationNumber"),
+                    "extension": tel.get("extensionNumber"),
+                    "type": tel.get("telecomTypeCode"),
+                }
+                for tel in att.get("telecommunicationAddressBag", [])
+            ]
+            return {
+                "name": name,
+                "registration_number": att.get("registrationNumber"),
+                "active": att.get("activeIndicator"),
+                "category": att.get("registeredPractitionerCategory"),
+                "addresses": addresses,
+                "telecom": att_telecom,
+            }
+
+        return {
+            "patron_id": cust.get("patronIdentifier"),
+            "organization_name": cust.get("organizationStandardName"),
+            "correspondence_addresses": poa_addresses,
+            "telecom": telecom,
+            "power_of_attorney": [_build_att(a) for a in data.get("powerOfAttorneyBag", [])],
+            "attorneys": [_build_att(a) for a in data.get("attorneyBag", [])],
+        }
+
+    @staticmethod
+    def _extract_events(bag: list[dict[str, Any]]) -> list[dict[str, Any]]:
+        """Extract prosecution event records, sorted chronologically by date."""
+        events = [
+            {
+                "code": ev.get("eventCode"),
+                "description": ev.get("eventDescriptionText"),
+                "date": ev.get("eventDate"),
+            }
+            for ev in bag
+        ]
+        events.sort(key=lambda e: e.get("date") or "")
+        return events
 
     @staticmethod
     def _extract_continuity(data: dict[str, Any] | list) -> dict[str, Any]:
@@ -1132,6 +1618,37 @@ class USPTOClient:
             raise USPTOClientError(500, "Could not extract application number from search result")
         time.sleep(self.delay)
         return self.generate_full_report(app_num)
+
+    def generate_complete_report_by_patent_number(self, patent_number: str) -> dict[str, Any]:
+        """
+        Build a complete report for a *granted* patent identified by its
+        patent number.
+
+        Resolves the patent number to an application number via the search
+        endpoint, then delegates to :meth:`generate_complete_report`.
+
+        Args:
+            patent_number: The issued patent number (e.g. ``"12127547"``).
+
+        Returns:
+            Same structure as :meth:`generate_complete_report`.
+
+        Raises:
+            USPTOClientError: If no matching application is found or on API
+                errors.
+        """
+        results = self.search(f"applicationMetaData.patentNumber:{patent_number}", rows=1)
+        bag = results.get("patentFileWrapperDataBag", [])
+        if not bag:
+            raise USPTOClientError(404, f"No application found for patent number {patent_number}")
+        app_num = (
+            bag[0].get("applicationNumberText")
+            or bag[0].get("applicationMetaData", {}).get("applicationNumberText")
+        )
+        if not app_num:
+            raise USPTOClientError(500, "Could not extract application number from search result")
+        time.sleep(self.delay)
+        return self.generate_complete_report(app_num)
 
     # ------------------------------------------------------------------
     # Free-text / advanced search
