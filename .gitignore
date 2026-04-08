@@ -1,4 +1,5 @@
 .env
+auth_config.yaml
 __pycache__/
 *.pyc
 .venv/
