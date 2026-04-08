@@ -6,6 +6,7 @@ reports by entering one or more application numbers.
 """
 
 import os
+import time
 
 import streamlit as st
 import streamlit_authenticator as stauth
@@ -28,8 +29,12 @@ load_dotenv()
 # ── Authentication ────────────────────────────────────────────────────
 CONFIG_PATH = os.path.join(os.path.dirname(__file__), "auth_config.yaml")
 
-with open(CONFIG_PATH, encoding="utf-8") as f:
-    auth_config = yaml.load(f, Loader=SafeLoader)
+if os.path.exists(CONFIG_PATH):
+    with open(CONFIG_PATH, encoding="utf-8") as f:
+        auth_config = yaml.load(f, Loader=SafeLoader)
+else:
+    # Running on Streamlit Cloud — load from secrets
+    auth_config = yaml.load(st.secrets["auth_config_yaml"], Loader=SafeLoader)
 
 authenticator = stauth.Authenticate(
     auth_config["credentials"],
@@ -41,6 +46,7 @@ authenticator = stauth.Authenticate(
 authenticator.login(location="main")
 
 if st.session_state["authentication_status"] is False:
+    time.sleep(2)
     st.error("Incorrect username or password.")
     st.stop()
 
