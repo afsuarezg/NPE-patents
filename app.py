@@ -69,9 +69,9 @@ st.divider()
 
 # ── Initialize the USPTO client (cached across reruns) ────────────────
 def get_client() -> USPTOClient:
-    api_key = os.getenv("USPTO_API_KEY")
+    api_key = os.getenv("USPTO_API_KEY") or st.secrets.get("USPTO_API_KEY")
     if not api_key:
-        st.error("USPTO_API_KEY not found in environment. Check your .env file.")
+        st.error("USPTO_API_KEY not found in environment. Check your .env file or Streamlit secrets.")
         st.stop()
     return USPTOClient(api_key=api_key)
 

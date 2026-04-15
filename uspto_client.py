@@ -193,6 +193,7 @@ class USPTOClient:
         """
         raw = self.get_application(application_number)
 
+
         # The response wraps results in patentFileWrapperDataBag (list).
         wrapper_bag = raw.get("patentFileWrapperDataBag", [])
         if not wrapper_bag:
