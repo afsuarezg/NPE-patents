@@ -6,7 +6,9 @@ reports by entering one or more application numbers.
 """
 
 import os
+import sqlite3
 import time
+from datetime import datetime, timezone
 
 import streamlit as st
 import streamlit_authenticator as stauth
@@ -28,6 +30,59 @@ load_dotenv()
 
 # ── Authentication ────────────────────────────────────────────────────
 CONFIG_PATH = os.path.join(os.path.dirname(__file__), "auth_config.yaml")
+DB_PATH = os.path.join(os.path.dirname(__file__), "usage_logs.db")
+
+
+@st.cache_resource
+def _init_db() -> None:
+    """Create the events table if it doesn't exist (runs once per process)."""
+    con = sqlite3.connect(DB_PATH)
+    con.execute("""
+        CREATE TABLE IF NOT EXISTS events (
+            id            INTEGER PRIMARY KEY AUTOINCREMENT,
+            timestamp     TEXT    NOT NULL,
+            username      TEXT,
+            action        TEXT    NOT NULL,
+            patent_numbers TEXT,
+            report_mode   TEXT,
+            docket        TEXT,
+            status        TEXT,
+            error_msg     TEXT,
+            duration_ms   INTEGER
+        )
+    """)
+    con.commit()
+    con.close()
+
+
+def log_event(
+    action: str,
+    patent_numbers: list | None = None,
+    report_mode: str | None = None,
+    docket: str | None = None,
+    status: str = "success",
+    error_msg: str | None = None,
+    duration_ms: int | None = None,
+) -> None:
+    """Persist one user interaction event to the SQLite log."""
+    try:
+        username = st.session_state.get("username", "unknown")
+        ts = datetime.now(timezone.utc).isoformat()
+        pn = ",".join(patent_numbers) if patent_numbers else None
+        con = sqlite3.connect(DB_PATH)
+        con.execute(
+            "INSERT INTO events "
+            "(timestamp, username, action, patent_numbers, report_mode, docket, status, error_msg, duration_ms) "
+            "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
+            (ts, username, action, pn, report_mode, docket or None, status, error_msg, duration_ms),
+        )
+        con.commit()
+        con.close()
+    except Exception:
+        pass  # Never let logging crash the app
+
+
+_init_db()
 
 if os.path.exists(CONFIG_PATH):
     with open(CONFIG_PATH, encoding="utf-8") as f:
@@ -116,7 +171,9 @@ patent_codes = [line.strip() for line in multi_codes.splitlines() if line.strip(
 # ── Generate reports ──────────────────────────────────────────────────
 if st.button("Generate Report(s)", type="primary", disabled=not patent_codes):
     st.session_state["reports"] = []
+    _docket = docket_number.strip() or None
     for code in patent_codes:
+        t0 = time.time()
         with st.spinner(f"Fetching report for **{code}**…"):
             try:
                 if report_mode == "Complete":
@@ -126,8 +183,11 @@ if st.button("Generate Report(s)", type="primary", disabled=not patent_codes):
                 else:
                     report = client.generate_report_by_patent_number(code)
 
+                duration = int((time.time() - t0) * 1000)
+
                 if "error" in report and len(report) == 2:
                     st.session_state["reports"].append({"code": code, "error": report["error"]})
+                    log_event("generate", [code], report_mode, _docket, "error", report["error"], duration)
                     continue
 
                 if docket_number.strip():
@@ -143,14 +203,22 @@ if st.button("Generate Report(s)", type="primary", disabled=not patent_codes):
                 st.session_state["reports"].append({
                     "code": code,
                     "rendered": rendered,
+                    "report_mode": report_mode,
                     "ppubs_url": report.get("ppubs_url"),
                     "ppubs_view_url": report.get("ppubs_view_url"),
                 })
+                log_event("generate", [code], report_mode, _docket, "success", None, duration)
 
             except USPTOClientError as exc:
-                st.session_state["reports"].append({"code": code, "error": f"API error {exc.status_code}: {exc.detail}"})
+                duration = int((time.time() - t0) * 1000)
+                err = f"API error {exc.status_code}: {exc.detail}"
+                st.session_state["reports"].append({"code": code, "error": err})
+                log_event("generate", [code], report_mode, _docket, "error", err, duration)
             except Exception as exc:
-                st.session_state["reports"].append({"code": code, "error": f"Unexpected error: {exc}"})
+                duration = int((time.time() - t0) * 1000)
+                err = f"Unexpected error: {exc}"
+                st.session_state["reports"].append({"code": code, "error": err})
+                log_event("generate", [code], report_mode, _docket, "error", err, duration)
 elif not patent_codes:
     st.caption("Enter at least one application number above, then click **Generate Report(s)**.")
 
@@ -170,11 +238,34 @@ for item in st.session_state["reports"]:
             "View on Google Patents",
             f"https://patents.google.com/patent/US{item['code']}",
         )
-        st.download_button(
+        downloaded = st.download_button(
             label=f"Download report – {item['code']}",
             data=item["rendered"],
             file_name=f"patent_report_{item['code']}.txt",
             mime="text/plain",
             key=f"dl_{item['code']}",
         )
+        if downloaded:
+            log_event("download", [item["code"]], item.get("report_mode"))
     st.divider()
+
+# ── Admin: Usage log (user1 only) ─────────────────────────────────────
+if st.session_state.get("username") == "user1":
+    with st.sidebar.expander("Usage Log (Admin)"):
+        try:
+            con = sqlite3.connect(DB_PATH)
+            rows = con.execute(
+                "SELECT timestamp, username, action, patent_numbers, report_mode, status, duration_ms "
+                "FROM events ORDER BY timestamp DESC LIMIT 200"
+            ).fetchall()
+            con.close()
+            if rows:
+                cols = ["timestamp", "username", "action", "patents", "mode", "status", "ms"]
+                st.dataframe(
+                    [dict(zip(cols, r)) for r in rows],
+                    use_container_width=True,
+                )
+            else:
+                st.caption("No events logged yet.")
+        except Exception as exc:
+            st.caption(f"Could not load log: {exc}")

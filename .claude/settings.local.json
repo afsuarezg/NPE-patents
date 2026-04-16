@@ -13,7 +13,8 @@
       "WebFetch(domain:github.com)",
       "WebFetch(domain:catalog.data.gov)",
       "WebFetch(domain:pyuspto.readthedocs.io)",
-      "WebFetch(domain:raw.githubusercontent.com)"
+      "WebFetch(domain:raw.githubusercontent.com)",
+      "Bash(grep -E \"\\\\.py$|\\\\.txt$|\\\\.toml$|\\\\.env|streamlit|\\\\.streamlit\")"
     ]
   }
 }
