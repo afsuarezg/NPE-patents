@@ -55,21 +55,39 @@ def digits_match(requested: str, returned: str) -> bool:
     return bool(a) and a == b
 
 # Columns written to summary.csv, in order.
+#
+# The curated summary is intentionally narrow: three identity/join keys plus the
+# four study topics (original assignees, assignee type, CPC subclass, art unit)
+# and a status. The full Complete report is still saved verbatim as JSON under
+# reports/, so any dropped field can be re-derived later (see --rebuild-summary)
+# without re-hitting the API.
 SUMMARY_COLUMNS = [
     "input_patent_number",
-    "resolved_form",
-    "application_number",
     "patent_number",
-    "invention_title",
-    "filing_date",
-    "effective_filing_date",
-    "grant_date",
-    "application_status",
-    "first_inventor_name",
-    "first_applicant_name",
-    "assignment_count",
+    "application_number",
+    "original_assignees",
+    "assignee_type",
+    "cpc_subclass",
+    "art_unit",
     "status",
 ]
+
+# Uppercase, punctuation-free tokens that mark an assignee name as an
+# organization rather than an individual. Matched against dot-stripped tokens
+# so "L.L.C." -> "LLC", "S.P.A." -> "SPA", etc. all resolve.
+_ORG_TOKENS = {
+    "INC", "INCORPORATED", "LLC", "LLP", "LP", "LTD", "LIMITED", "CORP",
+    "CORPORATION", "CO", "COMPANY", "COMPANIES", "GMBH", "AG", "SA", "SPA",
+    "NV", "BV", "PLC", "KG", "OY", "AB", "AS", "SARL", "SAS", "PTY", "PTE",
+    "KABUSHIKI", "KAISHA", "AKTIENGESELLSCHAFT", "SE",
+    "UNIVERSITY", "UNIVERSITE", "UNIVERSITAT", "INSTITUTE", "INSTITUT",
+    "FOUNDATION", "TRUST", "HOLDINGS", "HOLDING", "LABORATORIES", "LABS",
+    "SYSTEMS", "TECHNOLOGIES", "TECHNOLOGY", "PHARMACEUTICALS", "PHARMA",
+    "THERAPEUTICS", "BIOSCIENCES", "INDUSTRIES", "GROUP", "INTERNATIONAL",
+    "ENTERPRISES", "PARTNERS", "PARTNERSHIP", "ASSOCIATION", "ASSOCIATES",
+    "COUNCIL", "COLLEGE", "HOSPITAL", "CLINIC", "BANK", "AGENCY",
+    "DEPARTMENT", "GOVERNMENT", "COMMISSION", "BOARD", "CORPORATIONS",
+}
 
 
 # ----------------------------------------------------------------------
@@ -163,22 +181,102 @@ def fetch_report(client: USPTOClient, generate, pn: str) -> tuple[dict | None, s
 
 
 # ----------------------------------------------------------------------
+# Topic derivations (all from the ODP Complete report already fetched)
+# ----------------------------------------------------------------------
+def original_assignees(report: dict) -> list[str]:
+    """Original (first) assignee name(s).
+
+    The original owner is the assignee on the *earliest recorded* assignment.
+    ``assignment_history`` is already sorted by ``recorded_date`` in
+    ``USPTOClient``; we re-pick the earliest defensively (ISO ``YYYY-MM-DD``
+    dates sort lexicographically). When no assignment is recorded, the applicant
+    is the original assignee (``applicants`` / ``first_applicant_name``).
+    """
+    history = [h for h in (report.get("assignment_history") or []) if isinstance(h, dict)]
+    if history:
+        dated = [h for h in history if h.get("recorded_date")]
+        first = min(dated, key=lambda h: h["recorded_date"]) if dated else history[0]
+        names = [(a.get("name") or "").strip()
+                 for a in (first.get("assignees") or []) if isinstance(a, dict)]
+        names = [n for n in names if n]
+        if names:
+            return names
+    # Fallback: applicant is the original assignee when no assignment is recorded.
+    names = [(a.get("name") or "").strip()
+             for a in (report.get("applicants") or []) if isinstance(a, dict)]
+    names = [n for n in names if n]
+    if names:
+        return names
+    fa = (report.get("first_applicant_name") or "").strip()
+    return [fa] if fa else []
+
+
+def classify_assignee_type(name: str) -> str:
+    """Classify a single assignee name as ``organization`` / ``individual`` /
+    ``unknown`` via a name heuristic (no authoritative field exists in ODP)."""
+    if not name or not name.strip():
+        return "unknown"
+    # Dot-strip so "L.L.C." -> "LLC", then split on remaining separators.
+    cleaned = re.sub(r"[^A-Z0-9\s]", " ", name.upper().replace(".", ""))
+    tokens = set(cleaned.split())
+    if tokens & _ORG_TOKENS:
+        return "organization"
+    # "LAST, FIRST" with no org marker is a person.
+    if "," in name:
+        return "individual"
+    return "unknown"
+
+
+def assignee_type(names: list[str]) -> str:
+    """One assignee-type value for a (possibly multi-name) original-assignee set:
+    the shared type, ``mixed`` if known types disagree, else ``unknown``/``""``."""
+    if not names:
+        return ""
+    known = {classify_assignee_type(n) for n in names}
+    known.discard("unknown")
+    if not known:
+        return "unknown"
+    if len(known) == 1:
+        return next(iter(known))
+    return "mixed"
+
+
+def cpc_subclasses(report: dict) -> list[str]:
+    """Distinct CPC subclass codes (section+class+subclass = first 4 chars) from
+    ``cpc_classifications`` (e.g. ``"A61K  31/4035"`` -> ``"A61K"``)."""
+    out: list[str] = []
+    seen: set[str] = set()
+    for sym in report.get("cpc_classifications") or []:
+        if not sym:
+            continue
+        sub = re.sub(r"\s+", "", str(sym))[:4].upper()
+        if sub and sub not in seen:
+            seen.add(sub)
+            out.append(sub)
+    return out
+
+
+def art_unit(report: dict) -> str:
+    """Group art unit (``groupArtUnitNumber``), e.g. ``"1621"``."""
+    return str(report.get("art_unit") or "").strip()
+
+
+# ----------------------------------------------------------------------
 # Summary building
 # ----------------------------------------------------------------------
 def summary_row(input_pn: str, resolved_form: str, report: dict, status: str) -> dict:
+    """Build one slim summary row. ``resolved_form`` is accepted for call-site
+    compatibility but no longer emitted as a column. Every value tolerates an
+    empty ``report`` ({}) so not-found rows render as blank-topic cells."""
+    assignees = original_assignees(report)
     return {
         "input_patent_number": input_pn,
-        "resolved_form": resolved_form,
-        "application_number": report.get("application_number", ""),
         "patent_number": report.get("patent_number", ""),
-        "invention_title": report.get("invention_title", ""),
-        "filing_date": report.get("filing_date", ""),
-        "effective_filing_date": report.get("effective_filing_date", ""),
-        "grant_date": report.get("grant_date", ""),
-        "application_status": report.get("application_status", ""),
-        "first_inventor_name": report.get("first_inventor_name", ""),
-        "first_applicant_name": report.get("first_applicant_name", ""),
-        "assignment_count": len(report.get("assignment_history", []) or []),
+        "application_number": report.get("application_number", ""),
+        "original_assignees": "; ".join(assignees),
+        "assignee_type": assignee_type(assignees),
+        "cpc_subclass": ";".join(cpc_subclasses(report)),
+        "art_unit": art_unit(report),
         "status": status,
     }
 
@@ -227,6 +325,10 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
                    help="Comma-separated patent numbers to process instead of the CSV.")
     p.add_argument("--retry-not-found", action="store_true",
                    help="Also re-attempt patents previously marked .notfound.")
+    p.add_argument("--rebuild-summary", action="store_true",
+                   help="Rebuild summary.csv from existing reports/*.json "
+                        "(no API key, no API calls) and exit. Use after changing "
+                        "the summary columns or a derivation.")
     return p.parse_args(argv)
 
 
@@ -239,6 +341,20 @@ def main(argv: list[str] | None = None) -> int:
         handlers=[logging.StreamHandler(sys.stdout)],
     )
 
+    output_dir = Path(args.output_dir)
+    reports_dir = output_dir / "reports"
+    summary_path = output_dir / "summary.csv"
+
+    # --- Rebuild-only mode: re-derive summary.csv from cached JSON ----
+    # No API key and no network — just reads reports/ and rewrites summary.csv.
+    if args.rebuild_summary:
+        if not reports_dir.exists():
+            logger.error("No reports directory at %s — nothing to rebuild.", reports_dir)
+            return 2
+        n = rebuild_summary(reports_dir, summary_path)
+        logger.info("Rebuilt %s from %d report file(s) — no API calls.", summary_path, n)
+        return 0
+
     # --- API key (fail fast, before creating any output) -------------
     load_dotenv(REPO_ROOT / ".env")
     api_key = os.getenv("USPTO_API_KEY")
@@ -248,10 +364,7 @@ def main(argv: list[str] | None = None) -> int:
             "(copy .env.example) or export it in your shell.", REPO_ROOT / ".env")
         return 2
 
-    output_dir = Path(args.output_dir)
-    reports_dir = output_dir / "reports"
     reports_dir.mkdir(parents=True, exist_ok=True)
-    summary_path = output_dir / "summary.csv"
     errors_path = output_dir / "errors.csv"
     log_path = output_dir / "run.log"
     logging.getLogger().addHandler(logging.FileHandler(log_path))

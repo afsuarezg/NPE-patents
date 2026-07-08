@@ -40,21 +40,41 @@ python batch/extract.py
 | `--limit` | — | Process only the first N unique patents (testing) |
 | `--patents` | — | Comma-separated numbers instead of the CSV |
 | `--retry-not-found` | off | Also re-attempt patents previously marked `.notfound` |
+| `--rebuild-summary` | off | Rebuild `summary.csv` from cached `reports/*.json` (no API key, no API calls) and exit |
 
 ## Output layout (`batch/output/`, gitignored)
 
 ```
-reports/<patent>.json       one Complete report per patent  (success → skipped on rerun)
+reports/<patent>.json       full Complete report per patent  (success → skipped on rerun)
 reports/<patent>.notfound   empty marker: 404 / no data      (skipped on rerun)
-summary.csv                 flat one-row-per-patent summary
+summary.csv                 slim one-row-per-patent view (the 4 study topics)
 errors.csv                  transient failures (NOT skipped → retried next run)
 run.log                     progress, rate, ETA, final counts
 ```
 
-`summary.csv` columns: `input_patent_number, resolved_form, application_number,
-patent_number, invention_title, filing_date, effective_filing_date, grant_date,
-application_status, first_inventor_name, first_applicant_name, assignment_count,
-status`.
+### What is stored
+
+The **full Complete report** is saved verbatim to `reports/<patent>.json` and kept as
+a raw cache — nothing from the API is thrown away. The curated **`summary.csv`** is
+intentionally narrow: three identity/join keys plus the four study topics.
+
+`summary.csv` columns:
+
+| Column | Meaning |
+|---|---|
+| `input_patent_number` | the number as listed in the input CSV |
+| `patent_number` | patent number the API returned (join key; drives the `ok-mismatch` check) |
+| `application_number` | resolved USPTO application number (join key) |
+| `original_assignees` | `;`-joined assignee name(s) on the **earliest recorded assignment**, falling back to the applicant when no assignment is recorded |
+| `assignee_type` | `organization` / `individual` / `mixed` / `unknown`, derived from the assignee name(s) by a keyword + "LAST, FIRST" heuristic |
+| `cpc_subclass` | `;`-joined distinct CPC subclasses (first 4 chars of each symbol, e.g. `A61K`) |
+| `art_unit` | group art unit number (e.g. `1621`) |
+| `status` | `ok` / `ok-mismatch` / `not_found` |
+
+Because the full JSON is retained, the summary can be re-derived at any time with
+`--rebuild-summary` (zero API calls) if the columns or a derivation change — no re-fetch
+needed. Citations are **not** included: the ODP applications endpoint returns no citation
+data.
 
 ## How resume works
 
