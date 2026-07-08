@@ -5,3 +5,5 @@ __pycache__/
 .venv/
 venv/
 usage_logs.db
+batch/output/
+batch/_test/
