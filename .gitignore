@@ -5,5 +5,8 @@ __pycache__/
 .venv/
 venv/
 usage_logs.db
-batch/output/
+# Ignore the bulk output (10k+ raw report JSONs, logs) but keep the curated
+# summary.csv, which is the small (~700 KB) deliverable table.
+batch/output/*
+!batch/output/summary.csv
 batch/_test/
