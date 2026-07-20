@@ -167,8 +167,8 @@ matched AS (
     p.application_number,
     p.grant_date,
     p.filing_date,
-    ARRAY_TO_STRING(p.assignee, '; ')                                              AS assignee_orig,
-    ARRAY_TO_STRING(ARRAY(SELECT a.name FROM UNNEST(p.assignee_harmonized) a), '; ') AS assignee_harm,
+    ARRAY_TO_STRING(p.assignee, '|')                                               AS assignee_orig,
+    ARRAY_TO_STRING(ARRAY(SELECT a.name FROM UNNEST(p.assignee_harmonized) a), '|') AS assignee_harm,
     IFNULL(p.art_unit, '')                                                         AS art_unit,
     ARRAY_TO_STRING(ARRAY(SELECT c.code FROM UNNEST(p.cpc) c WHERE c.first), ';')  AS cpc_primary,
     ARRAY_TO_STRING(ARRAY(SELECT c.code FROM UNNEST(p.cpc) c), ';')                AS cpc_all,
@@ -206,9 +206,24 @@ def cmd_emit_sql(args: argparse.Namespace) -> int:
 # ----------------------------------------------------------------------
 # ingest
 # ----------------------------------------------------------------------
-def _split(cell: str) -> list[str]:
-    """Split a flattened ``;``/``; ``-joined cell into clean, non-empty parts."""
+def _split_codes(cell: str) -> list[str]:
+    """Split a ``;``-joined classification cell (CPC/USPC) into clean parts.
+    Classification codes never contain ``;``, so this is unambiguous."""
     return [p.strip() for p in (cell or "").split(";") if p.strip()]
+
+
+def _split_names(cell: str) -> list[str]:
+    """Split a ``|``-joined assignee cell into clean names. Assignee *names* can
+    themselves contain ``;`` — Google renders individuals as ``"Last; First"`` —
+    which is why the SQL joins on ``|`` (never present in names) and we normalize
+    the intra-name ``;`` to ``,`` so ``extract.classify_assignee_type`` recognizes
+    the person (its individual test keys on a comma)."""
+    out: list[str] = []
+    for part in (cell or "").split("|"):
+        part = part.replace(";", ",").strip()
+        if part:
+            out.append(part)
+    return out
 
 
 def _fmt_date(v) -> str:
@@ -234,14 +249,14 @@ def row_to_report(row: dict) -> dict:
     its no-assignment-history fallback.
     CPC: prefer the primary (``cpc.first``) codes, else all CPC codes.
     """
-    names = _split(row.get("assignee_orig", "")) or _split(row.get("assignee_harm", ""))
-    cpc = _split(row.get("cpc_primary", "")) or _split(row.get("cpc_all", ""))
+    names = _split_names(row.get("assignee_orig", "")) or _split_names(row.get("assignee_harm", ""))
+    cpc = _split_codes(row.get("cpc_primary", "")) or _split_codes(row.get("cpc_all", ""))
     return {
         "patent_number": (row.get("match_key") or _key_from_pub(row.get("publication_number", ""))),
         "application_number": _pub_token(row.get("application_number", "")),
         "art_unit": (row.get("art_unit") or "").strip(),
         "cpc_classifications": cpc,
-        "uspc_classifications": _split(row.get("uspc_all", "")),
+        "uspc_classifications": _split_codes(row.get("uspc_all", "")),
         "applicants": [{"name": n} for n in names],
         "first_applicant_name": names[0] if names else "",
         "assignment_history": [],
