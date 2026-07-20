@@ -70,6 +70,7 @@ SUMMARY_COLUMNS = [
     "cpc_subclass",
     "art_unit",
     "status",
+    "source",
 ]
 
 # Uppercase, punctuation-free tokens that mark an assignee name as an
@@ -264,6 +265,20 @@ def art_unit(report: dict) -> str:
 # ----------------------------------------------------------------------
 # Summary building
 # ----------------------------------------------------------------------
+def source_for_status(status: str) -> str:
+    """Human-readable provenance for the ``source`` column, derived from status.
+
+    ``ok`` / ``ok-mismatch`` are resolved from the USPTO ODP API; ``ok-gpat`` is
+    recovered from Google Patents via BigQuery (see ``batch/from_bigquery.py``);
+    anything else (``not_found``) has no source.
+    """
+    if status == "ok-gpat":
+        return "BigQuery"
+    if status in ("ok", "ok-mismatch"):
+        return "USPTO"
+    return ""
+
+
 def summary_row(input_pn: str, resolved_form: str, report: dict, status: str) -> dict:
     """Build one slim summary row. ``resolved_form`` is accepted for call-site
     compatibility but no longer emitted as a column. Every value tolerates an
@@ -278,6 +293,7 @@ def summary_row(input_pn: str, resolved_form: str, report: dict, status: str) ->
         "cpc_subclass": ";".join(cpc_subclasses(report)),
         "art_unit": art_unit(report),
         "status": status,
+        "source": source_for_status(status),
     }
 
 
