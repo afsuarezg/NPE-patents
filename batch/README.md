@@ -103,3 +103,60 @@ Run it first and inspect the `D`/`RE`/`PP` outcomes:
 - If they all come back `not_found` → the format differs (likely zero-padding
   like `D0598183`, not prefix-stripping). Design the correct normalization from
   those real 404s and add it in `fetch_report()` as a new `resolved_form` value.
+
+## Recovering `not_found` patents via Google Patents (BigQuery)
+
+The ODP application endpoint only covers ~76% of the list — pre-2006 grants are
+largely absent, so ~2,431 patents end up `not_found`. Those patents *are* in the
+**Google Patents Public Data** table `patents-public-data.patents.publications`
+(all patent types, back decades, with original assignee, CPC — retroactively
+applied to pre-2013 patents — USPC, art unit, and dates).
+
+`from_bigquery.py` recovers them in two steps, needing **no Google credentials
+and no extra dependency** — just the free BigQuery *sandbox* (a Google login, no
+billing). It reuses `extract.py`'s topic derivations and summary rebuild verbatim.
+
+```bash
+# 1. Validate on a diverse 20-patent sample FIRST (field fill rates for old
+#    patents are not guaranteed — see caveats).
+python batch/from_bigquery.py emit-sql --sample 20
+#    -> run batch/output/gpat_query_sample.sql in the BigQuery sandbox console
+#       (console.cloud.google.com/bigquery), then "Download > CSV"
+python batch/from_bigquery.py ingest --results ~/Downloads/sample.csv
+#    inspect batch/output/recovered_from_gpat.csv
+
+# 2. Full run
+python batch/from_bigquery.py emit-sql                       # -> gpat_query.sql
+#    run it in the console, Download > CSV
+python batch/from_bigquery.py ingest --results ~/Downloads/results.csv
+python batch/from_bigquery.py ingest --results results.csv --merge   # fold into summary.csv
+```
+
+Outputs (all gitignored under `output/`):
+- `gpat_query.sql` / `gpat_query_sample.sql` — the query, with the target numbers
+  inlined. Every repeated field is flattened with `ARRAY_TO_STRING` so the result
+  exports cleanly to CSV; matching is on a normalized key (prefix + zero-stripped
+  digits) computed identically in SQL and Python, so `D0343281` ↔ `D343281`.
+- `recovered_from_gpat.csv` — same 8-column schema as `summary.csv`; recovered
+  rows carry `status = ok-gpat`, unrecovered stay `not_found`.
+- `gpat_still_missing.csv` — the patents BigQuery didn't return (includes the ~3
+  invalid input numbers, e.g. `10096099`, that aren't real granted patents).
+
+`--merge` writes `reports/<pn>.json` (`_status = ok-gpat`), removes the matching
+`.notfound` marker so `--rebuild-summary` emits one row (not two), and regenerates
+`summary.csv`. Provenance stays visible via the `ok-gpat` status.
+
+`--merge` **overwrites the git-tracked `summary.csv` and deletes `.notfound`
+markers** — commit or stash `summary.csv` first (`git add -A && git commit`) so a
+bad merge is one `git checkout -- batch/output/summary.csv` away. It is off by
+default; review `recovered_from_gpat.csv` before merging.
+
+**Caveats (why validate on a sample first):**
+- The original `assignee` string can be sparse for old patents; the script falls
+  back to `assignee_harmonized` (more complete, but normalized/upper-cased — the
+  org-vs-individual heuristic still applies).
+- CPC on pre-2013 patents is a retroactive back-conversion (available; accuracy
+  "unproven" per USPTO). `uspc` is captured in the report JSON as a cross-check.
+- `art_unit` fill for the 1993–2006 era is unverified until you run the sample.
+- Cost is driven by the columns selected (all bibliographic), not the row filter;
+  a dry run in the console confirms it's within the free 1 TB/month tier.
