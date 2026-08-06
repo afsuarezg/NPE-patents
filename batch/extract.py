@@ -57,14 +57,17 @@ def digits_match(requested: str, returned: str) -> bool:
 # Columns written to summary.csv, in order.
 #
 # The curated summary is intentionally narrow: three identity/join keys plus the
-# four study topics (original assignees, assignee type, CPC subclass, art unit)
-# and a status. The full Complete report is still saved verbatim as JSON under
-# reports/, so any dropped field can be re-derived later (see --rebuild-summary)
+# study topics (inventors, applicants, original assignees, assignee type, CPC
+# subclass, art unit) and a status. The full Complete report is still saved
+# verbatim as JSON under reports/, so any dropped field (e.g. inventor/applicant
+# addresses and country codes) can be re-derived later (see --rebuild-summary)
 # without re-hitting the API.
 SUMMARY_COLUMNS = [
     "input_patent_number",
     "patent_number",
     "application_number",
+    "inventors",
+    "applicants",
     "original_assignees",
     "assignee_type",
     "cpc_subclass",
@@ -184,6 +187,22 @@ def fetch_report(client: USPTOClient, generate, pn: str) -> tuple[dict | None, s
 # ----------------------------------------------------------------------
 # Topic derivations (all from the ODP Complete report already fetched)
 # ----------------------------------------------------------------------
+def inventor_names(report: dict) -> list[str]:
+    """Inventor full names, in the order returned by the API. Addresses and
+    country codes are also in the cached JSON (``report["inventors"]``) if
+    ever needed later — not surfaced in the summary."""
+    names = [(inv.get("name") or "").strip()
+             for inv in (report.get("inventors") or []) if isinstance(inv, dict)]
+    return [n for n in names if n]
+
+
+def applicant_names(report: dict) -> list[str]:
+    """Applicant full names, in the order returned by the API."""
+    names = [(a.get("name") or "").strip()
+             for a in (report.get("applicants") or []) if isinstance(a, dict)]
+    return [n for n in names if n]
+
+
 def original_assignees(report: dict) -> list[str]:
     """Original (first) assignee name(s).
 
@@ -282,12 +301,22 @@ def source_for_status(status: str) -> str:
 def summary_row(input_pn: str, resolved_form: str, report: dict, status: str) -> dict:
     """Build one slim summary row. ``resolved_form`` is accepted for call-site
     compatibility but no longer emitted as a column. Every value tolerates an
-    empty ``report`` ({}) so not-found rows render as blank-topic cells."""
+    empty ``report`` ({}) so not-found rows render as blank-topic cells.
+
+    ``ok-gpat`` rows (see ``from_bigquery.row_to_report``) stuff assignee names
+    into ``report["applicants"]`` as an internal fallback vessel for
+    ``original_assignees()`` — that is not real applicant data (Google Patents
+    Public Data isn't queried for applicants or inventors), so both columns are
+    left blank for that status rather than surfacing a mislabeled value.
+    """
     assignees = original_assignees(report)
+    is_gpat = status == "ok-gpat"
     return {
         "input_patent_number": input_pn,
         "patent_number": report.get("patent_number", ""),
         "application_number": report.get("application_number", ""),
+        "inventors": "" if is_gpat else "; ".join(inventor_names(report)),
+        "applicants": "" if is_gpat else "; ".join(applicant_names(report)),
         "original_assignees": "; ".join(assignees),
         "assignee_type": assignee_type(assignees),
         "cpc_subclass": ";".join(cpc_subclasses(report)),

@@ -47,7 +47,7 @@ python batch/extract.py
 ```
 reports/<patent>.json       full Complete report per patent  (success → skipped on rerun)
 reports/<patent>.notfound   empty marker: 404 / no data      (skipped on rerun)
-summary.csv                 slim one-row-per-patent view (the 4 study topics)
+summary.csv                 slim one-row-per-patent view (the study topics below)
 errors.csv                  transient failures (NOT skipped → retried next run)
 run.log                     progress, rate, ETA, final counts
 ```
@@ -56,7 +56,7 @@ run.log                     progress, rate, ETA, final counts
 
 The **full Complete report** is saved verbatim to `reports/<patent>.json` and kept as
 a raw cache — nothing from the API is thrown away. The curated **`summary.csv`** is
-intentionally narrow: three identity/join keys plus the four study topics.
+intentionally narrow: three identity/join keys plus the study topics below.
 
 `summary.csv` columns:
 
@@ -65,11 +65,14 @@ intentionally narrow: three identity/join keys plus the four study topics.
 | `input_patent_number` | the number as listed in the input CSV |
 | `patent_number` | patent number the API returned (join key; drives the `ok-mismatch` check) |
 | `application_number` | resolved USPTO application number (join key) |
+| `inventors` | `;`-joined inventor full name(s), in API order |
+| `applicants` | `;`-joined applicant full name(s), in API order |
 | `original_assignees` | `;`-joined assignee name(s) on the **earliest recorded assignment**, falling back to the applicant when no assignment is recorded |
 | `assignee_type` | `organization` / `individual` / `mixed` / `unknown`, derived from the assignee name(s) by a keyword + "LAST, FIRST" heuristic |
 | `cpc_subclass` | `;`-joined distinct CPC subclasses (first 4 chars of each symbol, e.g. `A61K`) |
 | `art_unit` | group art unit number (e.g. `1621`) |
 | `status` | `ok` / `ok-mismatch` / `not_found` |
+| `source` | `USPTO` / `BigQuery` / blank (`not_found`) — see the BigQuery recovery section below |
 
 Because the full JSON is retained, the summary can be re-derived at any time with
 `--rebuild-summary` (zero API calls) if the columns or a derivation change — no re-fetch
@@ -104,6 +107,13 @@ Run it first and inspect the `D`/`RE`/`PP` outcomes:
   like `D0598183`, not prefix-stripping). Design the correct normalization from
   those real 404s and add it in `fetch_report()` as a new `resolved_form` value.
 
+**Confirmed at scale (2026-08-05):** a stratified 200-patent test batch from a
+different, prefix-heavier population (the asserters litigation file, ~11% D/RE/PP)
+resolved 15/16 `D` and 3/4 `RE` numbers **as-listed, no transformation needed**
+(overall not-found rate for prefixed numbers: ~9%, in line with the non-prefixed
+2006+ miss rate — not a systematically different failure mode). Prefix handling
+needs no further work.
+
 ## Recovering `not_found` patents via Google Patents (BigQuery)
 
 The ODP application endpoint only covers ~76% of the list — pre-2006 grants are
@@ -137,7 +147,7 @@ Outputs (all gitignored under `output/`):
   inlined. Every repeated field is flattened with `ARRAY_TO_STRING` so the result
   exports cleanly to CSV; matching is on a normalized key (prefix + zero-stripped
   digits) computed identically in SQL and Python, so `D0343281` ↔ `D343281`.
-- `recovered_from_gpat.csv` — same 8-column schema as `summary.csv`; recovered
+- `recovered_from_gpat.csv` — same schema as `summary.csv`; recovered
   rows carry `status = ok-gpat`, unrecovered stay `not_found`.
 - `gpat_still_missing.csv` — the patents BigQuery didn't return (includes the ~3
   invalid input numbers, e.g. `10096099`, that aren't real granted patents).

@@ -24,10 +24,13 @@ dependency** — just the BigQuery *sandbox* (a Google login, no billing):
     python batch/from_bigquery.py ingest --results ~/Downloads/results.csv
     python batch/from_bigquery.py ingest --results results.csv --merge   # fold into summary.csv
 
-``ingest`` writes ``batch/output/recovered_from_gpat.csv`` (the same 8-column
-schema as ``summary.csv``) and, with ``--merge``, folds the recovered rows into
-the tracked ``summary.csv`` (recovered rows get ``status = ok-gpat`` so their
-Google-Patents provenance stays visible).
+``ingest`` writes ``batch/output/recovered_from_gpat.csv`` (the same schema as
+``summary.csv``) and, with ``--merge``, folds the recovered rows into the
+tracked ``summary.csv`` (recovered rows get ``status = ok-gpat`` so their
+Google-Patents provenance stays visible). Google Patents Public Data isn't
+queried for inventors or applicants, so those two columns are left blank for
+``ok-gpat`` rows — only ``original_assignees``, CPC, art unit, and dates are
+recovered.
 
 All the topic derivations, the summary-row shape, and the summary rebuild are
 imported from :mod:`batch.extract` verbatim — this module only shapes each
@@ -246,7 +249,9 @@ def row_to_report(row: dict) -> dict:
     Assignee: prefer the original as-filed ``assignee`` string, falling back to
     the harmonized name when the original is blank (common for old patents).
     The names go under ``applicants`` so ``original_assignees`` returns them via
-    its no-assignment-history fallback.
+    its no-assignment-history fallback — NOT real applicant data;
+    ``summary_row()`` special-cases ``status == "ok-gpat"`` to leave the
+    ``applicants``/``inventors`` summary columns blank rather than surface it.
     CPC: prefer the primary (``cpc.first``) codes, else all CPC codes.
     """
     names = _split_names(row.get("assignee_orig", "")) or _split_names(row.get("assignee_harm", ""))
