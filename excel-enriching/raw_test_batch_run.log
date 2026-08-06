@@ -1,0 +1,410 @@
+2026-08-05 14:53:11,743 INFO Input: 200 rows -> 200 unique; 0 already done; 200 to do (mode=complete, delay=1.5s)
+2026-08-05 14:53:11,743 INFO Searching patents: applicationMetaData.patentNumber:4887064
+2026-08-05 14:53:12,195 INFO [1/200] 4887064 -> NOT FOUND
+2026-08-05 14:53:13,697 INFO Searching patents: applicationMetaData.patentNumber:6933291
+2026-08-05 14:53:13,864 INFO [2/200] 6933291 -> NOT FOUND
+2026-08-05 14:53:15,369 INFO Searching patents: applicationMetaData.patentNumber:5922194
+2026-08-05 14:53:15,580 INFO [3/200] 5922194 -> NOT FOUND
+2026-08-05 14:53:17,085 INFO Searching patents: applicationMetaData.patentNumber:6022562
+2026-08-05 14:53:17,327 INFO [4/200] 6022562 -> NOT FOUND
+2026-08-05 14:53:18,833 INFO Searching patents: applicationMetaData.patentNumber:8141843
+2026-08-05 14:53:20,747 INFO Fetching application 12347051
+2026-08-05 14:53:22,559 INFO Searching patents: applicationMetaData.patentNumber:5897576
+2026-08-05 14:53:22,753 INFO [6/200] 5897576 -> NOT FOUND
+2026-08-05 14:53:24,257 INFO Searching patents: applicationMetaData.patentNumber:6726726
+2026-08-05 14:53:25,993 INFO Fetching application 09785714
+2026-08-05 14:53:27,756 INFO Searching patents: applicationMetaData.patentNumber:12263145
+2026-08-05 14:53:29,443 INFO Fetching application 18926907
+2026-08-05 14:53:31,147 INFO Searching patents: applicationMetaData.patentNumber:5621780
+2026-08-05 14:53:31,336 INFO [9/200] 5621780 -> NOT FOUND
+2026-08-05 14:53:32,841 INFO Searching patents: applicationMetaData.patentNumber:6763998
+2026-08-05 14:53:33,022 INFO [10/200] 6763998 -> NOT FOUND
+2026-08-05 14:53:34,527 INFO Searching patents: applicationMetaData.patentNumber:5900173
+2026-08-05 14:53:34,732 INFO [11/200] 5900173 -> NOT FOUND
+2026-08-05 14:53:36,237 INFO Searching patents: applicationMetaData.patentNumber:D544050
+2026-08-05 14:53:37,922 INFO Fetching application 29243751
+2026-08-05 14:53:39,629 INFO Searching patents: applicationMetaData.patentNumber:5435661
+2026-08-05 14:53:39,881 INFO [13/200] 5435661 -> NOT FOUND
+2026-08-05 14:53:41,384 INFO Searching patents: applicationMetaData.patentNumber:6538908
+2026-08-05 14:53:43,092 INFO Fetching application 10167557
+2026-08-05 14:53:44,873 INFO Searching patents: applicationMetaData.patentNumber:10822165
+2026-08-05 14:53:46,668 INFO Fetching application 15884342
+2026-08-05 14:53:48,422 INFO Searching patents: applicationMetaData.patentNumber:9549388
+2026-08-05 14:53:50,126 INFO Fetching application 15099960
+2026-08-05 14:53:51,869 INFO Searching patents: applicationMetaData.patentNumber:6047930
+2026-08-05 14:53:52,043 INFO [17/200] 6047930 -> NOT FOUND
+2026-08-05 14:53:53,547 INFO Searching patents: applicationMetaData.patentNumber:5572953
+2026-08-05 14:53:53,718 INFO [18/200] 5572953 -> NOT FOUND
+2026-08-05 14:53:55,218 INFO Searching patents: applicationMetaData.patentNumber:10572896
+2026-08-05 14:53:56,941 INFO Fetching application 16403204
+2026-08-05 14:53:58,726 INFO Searching patents: applicationMetaData.patentNumber:8467844
+2026-08-05 14:54:00,506 INFO Fetching application 12887427
+2026-08-05 14:54:02,224 INFO Searching patents: applicationMetaData.patentNumber:7083898
+2026-08-05 14:54:04,187 INFO Fetching application 11160744
+2026-08-05 14:54:05,885 INFO Searching patents: applicationMetaData.patentNumber:9772970
+2026-08-05 14:54:07,611 INFO Fetching application 14014128
+2026-08-05 14:54:09,304 INFO Searching patents: applicationMetaData.patentNumber:RE43539
+2026-08-05 14:54:11,080 INFO Fetching application 11798773
+2026-08-05 14:54:12,769 INFO Searching patents: applicationMetaData.patentNumber:6557103
+2026-08-05 14:54:12,963 INFO [24/200] 6557103 -> NOT FOUND
+2026-08-05 14:54:14,465 INFO Searching patents: applicationMetaData.patentNumber:6139859
+2026-08-05 14:54:14,695 INFO [25/200] 6139859 -> NOT FOUND
+2026-08-05 14:54:16,195 INFO progress 25/200 | ok=12 not_found=13 err=0 | 0.39/s | ETA 7.5 min
+2026-08-05 14:54:16,195 INFO Searching patents: applicationMetaData.patentNumber:7354317
+2026-08-05 14:54:17,899 INFO Fetching application 11600397
+2026-08-05 14:54:19,632 INFO Searching patents: applicationMetaData.patentNumber:5220604
+2026-08-05 14:54:19,831 INFO [27/200] 5220604 -> NOT FOUND
+2026-08-05 14:54:21,335 INFO Searching patents: applicationMetaData.patentNumber:D556892
+2026-08-05 14:54:23,143 INFO Fetching application 29237405
+2026-08-05 14:54:24,927 INFO Searching patents: applicationMetaData.patentNumber:6405777
+2026-08-05 14:54:25,214 INFO [29/200] 6405777 -> NOT FOUND
+2026-08-05 14:54:26,717 INFO Searching patents: applicationMetaData.patentNumber:6344053
+2026-08-05 14:54:26,885 INFO [30/200] 6344053 -> NOT FOUND
+2026-08-05 14:54:28,390 INFO Searching patents: applicationMetaData.patentNumber:RE35921
+2026-08-05 14:54:28,629 INFO [31/200] RE35921 -> NOT FOUND
+2026-08-05 14:54:30,135 INFO Searching patents: applicationMetaData.patentNumber:6065727
+2026-08-05 14:54:30,749 INFO [32/200] 6065727 -> NOT FOUND
+2026-08-05 14:54:32,254 INFO Searching patents: applicationMetaData.patentNumber:10153886
+2026-08-05 14:54:33,943 INFO Fetching application 15352435
+2026-08-05 14:54:35,733 INFO Searching patents: applicationMetaData.patentNumber:10224455
+2026-08-05 14:54:37,513 INFO Fetching application 14100999
+2026-08-05 14:54:39,320 INFO Searching patents: applicationMetaData.patentNumber:6768526
+2026-08-05 14:54:41,035 INFO Fetching application 09871618
+2026-08-05 14:54:42,738 INFO Searching patents: applicationMetaData.patentNumber:5224376
+2026-08-05 14:54:43,031 INFO [36/200] 5224376 -> NOT FOUND
+2026-08-05 14:54:44,536 INFO Searching patents: applicationMetaData.patentNumber:6240697
+2026-08-05 14:54:44,745 INFO [37/200] 6240697 -> NOT FOUND
+2026-08-05 14:54:46,250 INFO Searching patents: applicationMetaData.patentNumber:7108887
+2026-08-05 14:54:47,974 INFO Fetching application 10234611
+2026-08-05 14:54:49,692 INFO Searching patents: applicationMetaData.patentNumber:5674000
+2026-08-05 14:54:50,102 INFO [39/200] 5674000 -> NOT FOUND
+2026-08-05 14:54:51,606 INFO Searching patents: applicationMetaData.patentNumber:D641135
+2026-08-05 14:54:53,343 INFO Fetching application 29362275
+2026-08-05 14:54:55,118 INFO Searching patents: applicationMetaData.patentNumber:6435686
+2026-08-05 14:54:55,375 INFO [41/200] 6435686 -> NOT FOUND
+2026-08-05 14:54:56,880 INFO Searching patents: applicationMetaData.patentNumber:6226506
+2026-08-05 14:54:57,071 INFO [42/200] 6226506 -> NOT FOUND
+2026-08-05 14:54:58,573 INFO Searching patents: applicationMetaData.patentNumber:5539917
+2026-08-05 14:54:58,854 INFO [43/200] 5539917 -> NOT FOUND
+2026-08-05 14:55:00,359 INFO Searching patents: applicationMetaData.patentNumber:9377024
+2026-08-05 14:55:02,252 INFO Fetching application 13912952
+2026-08-05 14:55:04,034 INFO Searching patents: applicationMetaData.patentNumber:6420733
+2026-08-05 14:55:06,367 INFO Fetching application 09922687
+2026-08-05 14:55:08,099 INFO Searching patents: applicationMetaData.patentNumber:7229478
+2026-08-05 14:55:09,821 INFO Fetching application 10996415
+2026-08-05 14:55:11,601 INFO Searching patents: applicationMetaData.patentNumber:6089385
+2026-08-05 14:55:11,962 INFO [47/200] 6089385 -> NOT FOUND
+2026-08-05 14:55:13,466 INFO Searching patents: applicationMetaData.patentNumber:8732584
+2026-08-05 14:55:15,273 INFO Fetching application 12942771
+2026-08-05 14:55:17,000 INFO Searching patents: applicationMetaData.patentNumber:D545032
+2026-08-05 14:55:18,709 INFO Fetching application 29253114
+2026-08-05 14:55:20,480 INFO Searching patents: applicationMetaData.patentNumber:5837311
+2026-08-05 14:55:20,715 INFO [50/200] 5837311 -> NOT FOUND
+2026-08-05 14:55:22,220 INFO progress 50/200 | ok=24 not_found=26 err=0 | 0.38/s | ETA 6.5 min
+2026-08-05 14:55:22,221 INFO Searching patents: applicationMetaData.patentNumber:4561979
+2026-08-05 14:55:22,447 INFO [51/200] 4561979 -> NOT FOUND
+2026-08-05 14:55:23,952 INFO Searching patents: applicationMetaData.patentNumber:9078488
+2026-08-05 14:55:25,730 INFO Fetching application 14535448
+2026-08-05 14:55:27,631 INFO Searching patents: applicationMetaData.patentNumber:7204607
+2026-08-05 14:55:29,381 INFO Fetching application 10940860
+2026-08-05 14:55:31,086 INFO Searching patents: applicationMetaData.patentNumber:5175430
+2026-08-05 14:55:31,263 INFO [54/200] 5175430 -> NOT FOUND
+2026-08-05 14:55:32,769 INFO Searching patents: applicationMetaData.patentNumber:7178971
+2026-08-05 14:55:34,478 INFO Fetching application 10017661
+2026-08-05 14:55:36,258 INFO Searching patents: applicationMetaData.patentNumber:6981818
+2026-08-05 14:55:37,989 INFO Fetching application 11024558
+2026-08-05 14:55:39,703 INFO Searching patents: applicationMetaData.patentNumber:6918215
+2026-08-05 14:55:41,426 INFO Fetching application 09809307
+2026-08-05 14:55:43,109 INFO Searching patents: applicationMetaData.patentNumber:RE41489
+2026-08-05 14:55:44,821 INFO Fetching application 11799611
+2026-08-05 14:55:46,558 INFO Searching patents: applicationMetaData.patentNumber:5890135
+2026-08-05 14:55:46,711 INFO [59/200] 5890135 -> NOT FOUND
+2026-08-05 14:55:48,213 INFO Searching patents: applicationMetaData.patentNumber:6528075
+2026-08-05 14:55:49,899 INFO Fetching application 09917091
+2026-08-05 14:55:51,572 INFO Searching patents: applicationMetaData.patentNumber:6792651
+2026-08-05 14:55:53,308 INFO Fetching application 10185942
+2026-08-05 14:55:55,097 INFO Searching patents: applicationMetaData.patentNumber:4892528
+2026-08-05 14:55:55,338 INFO [62/200] 4892528 -> NOT FOUND
+2026-08-05 14:55:56,843 INFO Searching patents: applicationMetaData.patentNumber:6108715
+2026-08-05 14:55:57,047 INFO [63/200] 6108715 -> NOT FOUND
+2026-08-05 14:55:58,548 INFO Searching patents: applicationMetaData.patentNumber:5761605
+2026-08-05 14:55:58,819 INFO [64/200] 5761605 -> NOT FOUND
+2026-08-05 14:56:00,321 INFO Searching patents: applicationMetaData.patentNumber:6027598
+2026-08-05 14:56:00,517 INFO [65/200] 6027598 -> NOT FOUND
+2026-08-05 14:56:02,022 INFO Searching patents: applicationMetaData.patentNumber:6216613
+2026-08-05 14:56:02,293 INFO [66/200] 6216613 -> NOT FOUND
+2026-08-05 14:56:03,797 INFO Searching patents: applicationMetaData.patentNumber:9945504
+2026-08-05 14:56:05,747 INFO Fetching application 14305802
+2026-08-05 14:56:07,493 INFO Searching patents: applicationMetaData.patentNumber:6718368
+2026-08-05 14:56:07,740 INFO [68/200] 6718368 -> NOT FOUND
+2026-08-05 14:56:09,246 INFO Searching patents: applicationMetaData.patentNumber:7106183
+2026-08-05 14:56:10,942 INFO Fetching application 10926052
+2026-08-05 14:56:12,707 INFO Searching patents: applicationMetaData.patentNumber:6564600
+2026-08-05 14:56:12,926 INFO [70/200] 6564600 -> NOT FOUND
+2026-08-05 14:56:14,431 INFO Searching patents: applicationMetaData.patentNumber:5560052
+2026-08-05 14:56:14,586 INFO [71/200] 5560052 -> NOT FOUND
+2026-08-05 14:56:16,090 INFO Searching patents: applicationMetaData.patentNumber:9044056
+2026-08-05 14:56:17,792 INFO Fetching application 13836026
+2026-08-05 14:56:19,530 INFO Searching patents: applicationMetaData.patentNumber:4798165
+2026-08-05 14:56:19,764 INFO [73/200] 4798165 -> NOT FOUND
+2026-08-05 14:56:21,269 INFO Searching patents: applicationMetaData.patentNumber:5779967
+2026-08-05 14:56:21,690 INFO [74/200] 5779967 -> NOT FOUND
+2026-08-05 14:56:23,192 INFO Searching patents: applicationMetaData.patentNumber:5588280
+2026-08-05 14:56:23,430 INFO [75/200] 5588280 -> NOT FOUND
+2026-08-05 14:56:24,933 INFO progress 75/200 | ok=35 not_found=40 err=0 | 0.39/s | ETA 5.4 min
+2026-08-05 14:56:24,934 INFO Searching patents: applicationMetaData.patentNumber:6901251
+2026-08-05 14:56:25,132 INFO [76/200] 6901251 -> NOT FOUND
+2026-08-05 14:56:26,633 INFO Searching patents: applicationMetaData.patentNumber:5568167
+2026-08-05 14:56:26,834 INFO [77/200] 5568167 -> NOT FOUND
+2026-08-05 14:56:28,335 INFO Searching patents: applicationMetaData.patentNumber:7357171
+2026-08-05 14:56:30,088 INFO Fetching application 10802385
+2026-08-05 14:56:31,790 INFO Searching patents: applicationMetaData.patentNumber:5848396
+2026-08-05 14:56:31,980 INFO [79/200] 5848396 -> NOT FOUND
+2026-08-05 14:56:33,486 INFO Searching patents: applicationMetaData.patentNumber:5911070
+2026-08-05 14:56:33,746 INFO [80/200] 5911070 -> NOT FOUND
+2026-08-05 14:56:35,247 INFO Searching patents: applicationMetaData.patentNumber:5747544
+2026-08-05 14:56:35,498 INFO [81/200] 5747544 -> NOT FOUND
+2026-08-05 14:56:37,001 INFO Searching patents: applicationMetaData.patentNumber:5982103
+2026-08-05 14:56:37,230 INFO [82/200] 5982103 -> NOT FOUND
+2026-08-05 14:56:38,735 INFO Searching patents: applicationMetaData.patentNumber:D777022
+2026-08-05 14:56:40,493 INFO Fetching application 29520273
+2026-08-05 14:56:42,255 INFO Searching patents: applicationMetaData.patentNumber:8256916
+2026-08-05 14:56:44,046 INFO Fetching application 13098482
+2026-08-05 14:56:45,767 INFO Searching patents: applicationMetaData.patentNumber:6168288
+2026-08-05 14:56:45,972 INFO [85/200] 6168288 -> NOT FOUND
+2026-08-05 14:56:47,476 INFO Searching patents: applicationMetaData.patentNumber:6802894
+2026-08-05 14:56:49,189 INFO Fetching application 10179881
+2026-08-05 14:56:50,980 INFO Searching patents: applicationMetaData.patentNumber:7116438
+2026-08-05 14:56:52,784 INFO Fetching application 10747267
+2026-08-05 14:56:54,676 INFO Searching patents: applicationMetaData.patentNumber:5736783
+2026-08-05 14:56:54,923 INFO [88/200] 5736783 -> NOT FOUND
+2026-08-05 14:56:56,428 INFO Searching patents: applicationMetaData.patentNumber:5327144
+2026-08-05 14:56:56,667 INFO [89/200] 5327144 -> NOT FOUND
+2026-08-05 14:56:58,172 INFO Searching patents: applicationMetaData.patentNumber:6138060
+2026-08-05 14:56:58,390 INFO [90/200] 6138060 -> NOT FOUND
+2026-08-05 14:56:59,896 INFO Searching patents: applicationMetaData.patentNumber:6709223
+2026-08-05 14:57:01,693 INFO Fetching application 10254047
+2026-08-05 14:57:03,567 INFO Searching patents: applicationMetaData.patentNumber:10130123
+2026-08-05 14:57:05,340 INFO Fetching application 15430317
+2026-08-05 14:57:07,245 INFO Searching patents: applicationMetaData.patentNumber:5631946
+2026-08-05 14:57:07,626 INFO [93/200] 5631946 -> NOT FOUND
+2026-08-05 14:57:09,127 INFO Searching patents: applicationMetaData.patentNumber:5714421
+2026-08-05 14:57:09,304 INFO [94/200] 5714421 -> NOT FOUND
+2026-08-05 14:57:10,809 INFO Searching patents: applicationMetaData.patentNumber:9121076
+2026-08-05 14:57:12,523 INFO Fetching application 13546385
+2026-08-05 14:57:14,251 INFO Searching patents: applicationMetaData.patentNumber:7149989
+2026-08-05 14:57:15,963 INFO Fetching application 10947498
+2026-08-05 14:57:17,731 INFO Searching patents: applicationMetaData.patentNumber:9406913
+2026-08-05 14:57:19,650 INFO Fetching application 14749300
+2026-08-05 14:57:21,535 INFO Searching patents: applicationMetaData.patentNumber:D984249
+2026-08-05 14:57:23,264 INFO Fetching application 29882106
+2026-08-05 14:57:25,060 INFO Searching patents: applicationMetaData.patentNumber:5544360
+2026-08-05 14:57:25,336 INFO [99/200] 5544360 -> NOT FOUND
+2026-08-05 14:57:26,842 INFO Searching patents: applicationMetaData.patentNumber:7254906
+2026-08-05 14:57:28,586 INFO Fetching application 10373133
+2026-08-05 14:57:30,337 INFO progress 100/200 | ok=47 not_found=53 err=0 | 0.39/s | ETA 4.3 min
+2026-08-05 14:57:30,337 INFO Searching patents: applicationMetaData.patentNumber:6631375
+2026-08-05 14:57:30,549 INFO [101/200] 6631375 -> NOT FOUND
+2026-08-05 14:57:32,050 INFO Searching patents: applicationMetaData.patentNumber:5635995
+2026-08-05 14:57:32,464 INFO [102/200] 5635995 -> NOT FOUND
+2026-08-05 14:57:33,970 INFO Searching patents: applicationMetaData.patentNumber:D448800
+2026-08-05 14:57:35,752 INFO Fetching application 29139697
+2026-08-05 14:57:37,425 INFO Searching patents: applicationMetaData.patentNumber:5603322
+2026-08-05 14:57:37,626 INFO [104/200] 5603322 -> NOT FOUND
+2026-08-05 14:57:39,131 INFO Searching patents: applicationMetaData.patentNumber:10324468
+2026-08-05 14:57:40,839 INFO Fetching application 15818226
+2026-08-05 14:57:42,541 INFO Searching patents: applicationMetaData.patentNumber:5657317
+2026-08-05 14:57:42,730 INFO [106/200] 5657317 -> NOT FOUND
+2026-08-05 14:57:44,231 INFO Searching patents: applicationMetaData.patentNumber:8533628
+2026-08-05 14:57:46,033 INFO Fetching application 11735477
+2026-08-05 14:57:47,778 INFO Searching patents: applicationMetaData.patentNumber:9643929
+2026-08-05 14:57:49,703 INFO Fetching application 14944546
+2026-08-05 14:57:51,718 INFO Searching patents: applicationMetaData.patentNumber:D862177
+2026-08-05 14:57:53,478 INFO Fetching application 29624126
+2026-08-05 14:57:55,249 INFO Searching patents: applicationMetaData.patentNumber:6916259
+2026-08-05 14:57:57,146 INFO Fetching application 10630856
+2026-08-05 14:57:59,000 INFO Searching patents: applicationMetaData.patentNumber:5654433
+2026-08-05 14:57:59,203 INFO [111/200] 5654433 -> NOT FOUND
+2026-08-05 14:58:00,708 INFO Searching patents: applicationMetaData.patentNumber:5694995
+2026-08-05 14:58:01,020 INFO [112/200] 5694995 -> NOT FOUND
+2026-08-05 14:58:02,525 INFO Searching patents: applicationMetaData.patentNumber:6246400
+2026-08-05 14:58:02,712 INFO [113/200] 6246400 -> NOT FOUND
+2026-08-05 14:58:04,217 INFO Searching patents: applicationMetaData.patentNumber:D870789
+2026-08-05 14:58:05,953 INFO Fetching application 29672927
+2026-08-05 14:58:07,704 INFO Searching patents: applicationMetaData.patentNumber:6133451
+2026-08-05 14:58:07,935 INFO [115/200] 6133451 -> NOT FOUND
+2026-08-05 14:58:09,440 INFO Searching patents: applicationMetaData.patentNumber:6247020
+2026-08-05 14:58:09,686 INFO [116/200] 6247020 -> NOT FOUND
+2026-08-05 14:58:11,191 INFO Searching patents: applicationMetaData.patentNumber:4781842
+2026-08-05 14:58:11,442 INFO [117/200] 4781842 -> NOT FOUND
+2026-08-05 14:58:12,948 INFO Searching patents: applicationMetaData.patentNumber:6674289
+2026-08-05 14:58:13,259 INFO [118/200] 6674289 -> NOT FOUND
+2026-08-05 14:58:14,764 INFO Searching patents: applicationMetaData.patentNumber:5892777
+2026-08-05 14:58:14,932 INFO [119/200] 5892777 -> NOT FOUND
+2026-08-05 14:58:16,437 INFO Searching patents: applicationMetaData.patentNumber:7284418
+2026-08-05 14:58:18,250 INFO Fetching application 11144992
+2026-08-05 14:58:19,990 INFO Searching patents: applicationMetaData.patentNumber:9435979
+2026-08-05 14:58:21,698 INFO Fetching application 14844265
+2026-08-05 14:58:23,454 INFO Searching patents: applicationMetaData.patentNumber:D466851
+2026-08-05 14:58:25,154 INFO Fetching application 29144375
+2026-08-05 14:58:26,924 INFO Searching patents: applicationMetaData.patentNumber:7336788
+2026-08-05 14:58:27,178 INFO [123/200] 7336788 -> NOT FOUND
+2026-08-05 14:58:28,683 INFO Searching patents: applicationMetaData.patentNumber:5931544
+2026-08-05 14:58:28,859 INFO [124/200] 5931544 -> NOT FOUND
+2026-08-05 14:58:30,364 INFO Searching patents: applicationMetaData.patentNumber:5242207
+2026-08-05 14:58:30,569 INFO [125/200] 5242207 -> NOT FOUND
+2026-08-05 14:58:32,071 INFO progress 125/200 | ok=57 not_found=68 err=0 | 0.39/s | ETA 3.2 min
+2026-08-05 14:58:32,072 INFO Searching patents: applicationMetaData.patentNumber:5840535
+2026-08-05 14:58:32,243 INFO [126/200] 5840535 -> NOT FOUND
+2026-08-05 14:58:33,748 INFO Searching patents: applicationMetaData.patentNumber:5709999
+2026-08-05 14:58:33,977 INFO [127/200] 5709999 -> NOT FOUND
+2026-08-05 14:58:35,482 INFO Searching patents: applicationMetaData.patentNumber:5542237
+2026-08-05 14:58:35,686 INFO [128/200] 5542237 -> NOT FOUND
+2026-08-05 14:58:37,191 INFO Searching patents: applicationMetaData.patentNumber:8691232
+2026-08-05 14:58:38,978 INFO Fetching application 13010985
+2026-08-05 14:58:40,757 INFO Searching patents: applicationMetaData.patentNumber:5445288
+2026-08-05 14:58:41,009 INFO [130/200] 5445288 -> NOT FOUND
+2026-08-05 14:58:42,514 INFO Searching patents: applicationMetaData.patentNumber:D744281
+2026-08-05 14:58:44,219 INFO Fetching application 29510847
+2026-08-05 14:58:45,953 INFO Searching patents: applicationMetaData.patentNumber:5269154
+2026-08-05 14:58:46,166 INFO [132/200] 5269154 -> NOT FOUND
+2026-08-05 14:58:47,671 INFO Searching patents: applicationMetaData.patentNumber:5638722
+2026-08-05 14:58:47,869 INFO [133/200] 5638722 -> NOT FOUND
+2026-08-05 14:58:49,373 INFO Searching patents: applicationMetaData.patentNumber:7315443
+2026-08-05 14:58:51,079 INFO Fetching application 11038591
+2026-08-05 14:58:52,788 INFO Searching patents: applicationMetaData.patentNumber:5970238
+2026-08-05 14:58:53,093 INFO [135/200] 5970238 -> NOT FOUND
+2026-08-05 14:58:54,596 INFO Searching patents: applicationMetaData.patentNumber:9084601
+2026-08-05 14:58:56,388 INFO Fetching application 13832522
+2026-08-05 14:58:58,147 INFO Searching patents: applicationMetaData.patentNumber:6687278
+2026-08-05 14:58:58,326 INFO [137/200] 6687278 -> NOT FOUND
+2026-08-05 14:58:59,829 INFO Searching patents: applicationMetaData.patentNumber:7647583
+2026-08-05 14:59:01,546 INFO Fetching application 10249938
+2026-08-05 14:59:03,294 INFO Searching patents: applicationMetaData.patentNumber:5834223
+2026-08-05 14:59:03,534 INFO [139/200] 5834223 -> NOT FOUND
+2026-08-05 14:59:05,036 INFO Searching patents: applicationMetaData.patentNumber:6644295
+2026-08-05 14:59:06,771 INFO Fetching application 10114915
+2026-08-05 14:59:08,495 INFO Searching patents: applicationMetaData.patentNumber:7392300
+2026-08-05 14:59:10,268 INFO Fetching application 10753841
+2026-08-05 14:59:12,014 INFO Searching patents: applicationMetaData.patentNumber:9095372
+2026-08-05 14:59:13,787 INFO Fetching application 14298419
+2026-08-05 14:59:15,485 INFO Searching patents: applicationMetaData.patentNumber:6719717
+2026-08-05 14:59:15,666 INFO [143/200] 6719717 -> NOT FOUND
+2026-08-05 14:59:17,172 INFO Searching patents: applicationMetaData.patentNumber:9014943
+2026-08-05 14:59:18,870 INFO Fetching application 13729951
+2026-08-05 14:59:20,627 INFO Searching patents: applicationMetaData.patentNumber:5109414
+2026-08-05 14:59:20,844 INFO [145/200] 5109414 -> NOT FOUND
+2026-08-05 14:59:22,349 INFO Searching patents: applicationMetaData.patentNumber:5117399
+2026-08-05 14:59:22,560 INFO [146/200] 5117399 -> NOT FOUND
+2026-08-05 14:59:24,061 INFO Searching patents: applicationMetaData.patentNumber:6946969
+2026-08-05 14:59:25,828 INFO Fetching application 10336128
+2026-08-05 14:59:27,580 INFO Searching patents: applicationMetaData.patentNumber:6022003
+2026-08-05 14:59:27,803 INFO [148/200] 6022003 -> NOT FOUND
+2026-08-05 14:59:29,307 INFO Searching patents: applicationMetaData.patentNumber:7914611
+2026-08-05 14:59:31,105 INFO Fetching application 11746953
+2026-08-05 14:59:32,910 INFO Searching patents: applicationMetaData.patentNumber:12194289
+2026-08-05 14:59:34,632 INFO Fetching application 17019468
+2026-08-05 14:59:36,342 INFO progress 150/200 | ok=69 not_found=81 err=0 | 0.39/s | ETA 2.1 min
+2026-08-05 14:59:36,342 INFO Searching patents: applicationMetaData.patentNumber:9038590
+2026-08-05 14:59:38,117 INFO Fetching application 14091398
+2026-08-05 14:59:39,823 INFO Searching patents: applicationMetaData.patentNumber:5721906
+2026-08-05 14:59:40,027 INFO [152/200] 5721906 -> NOT FOUND
+2026-08-05 14:59:41,529 INFO Searching patents: applicationMetaData.patentNumber:6143798
+2026-08-05 14:59:41,834 INFO [153/200] 6143798 -> NOT FOUND
+2026-08-05 14:59:43,340 INFO Searching patents: applicationMetaData.patentNumber:D491764
+2026-08-05 14:59:45,044 INFO Fetching application 29192661
+2026-08-05 14:59:46,827 INFO Searching patents: applicationMetaData.patentNumber:10058464
+2026-08-05 14:59:48,709 INFO Fetching application 15290004
+2026-08-05 14:59:50,468 INFO Searching patents: applicationMetaData.patentNumber:10342390
+2026-08-05 14:59:52,250 INFO Fetching application 15984871
+2026-08-05 14:59:54,000 INFO Searching patents: applicationMetaData.patentNumber:6351799
+2026-08-05 14:59:54,227 INFO [157/200] 6351799 -> NOT FOUND
+2026-08-05 14:59:55,733 INFO Searching patents: applicationMetaData.patentNumber:6959959
+2026-08-05 14:59:57,445 INFO Fetching application 10972913
+2026-08-05 14:59:59,193 INFO Searching patents: applicationMetaData.patentNumber:D451914
+2026-08-05 14:59:59,653 INFO [159/200] D451914 -> NOT FOUND
+2026-08-05 15:00:01,156 INFO Searching patents: applicationMetaData.patentNumber:6704891
+2026-08-05 15:00:02,877 INFO Fetching application 10453368
+2026-08-05 15:00:04,657 INFO Searching patents: applicationMetaData.patentNumber:D457051
+2026-08-05 15:00:06,412 INFO Fetching application 29137212
+2026-08-05 15:00:08,108 INFO Searching patents: applicationMetaData.patentNumber:6766216
+2026-08-05 15:00:09,881 INFO Fetching application 09940687
+2026-08-05 15:00:11,782 INFO Searching patents: applicationMetaData.patentNumber:5393438
+2026-08-05 15:00:12,038 INFO [163/200] 5393438 -> NOT FOUND
+2026-08-05 15:00:13,543 INFO Searching patents: applicationMetaData.patentNumber:5888365
+2026-08-05 15:00:13,785 INFO [164/200] 5888365 -> NOT FOUND
+2026-08-05 15:00:15,287 INFO Searching patents: applicationMetaData.patentNumber:10616638
+2026-08-05 15:00:15,525 INFO [165/200] 10616638 -> NOT FOUND
+2026-08-05 15:00:17,030 INFO Searching patents: applicationMetaData.patentNumber:7087123
+2026-08-05 15:00:18,774 INFO Fetching application 11226991
+2026-08-05 15:00:20,461 INFO Searching patents: applicationMetaData.patentNumber:5977454
+2026-08-05 15:00:20,647 INFO [167/200] 5977454 -> NOT FOUND
+2026-08-05 15:00:22,151 INFO Searching patents: applicationMetaData.patentNumber:6257752
+2026-08-05 15:00:22,347 INFO [168/200] 6257752 -> NOT FOUND
+2026-08-05 15:00:23,850 INFO Searching patents: applicationMetaData.patentNumber:6206830
+2026-08-05 15:00:24,051 INFO [169/200] 6206830 -> NOT FOUND
+2026-08-05 15:00:25,556 INFO Searching patents: applicationMetaData.patentNumber:D656580
+2026-08-05 15:00:27,291 INFO Fetching application 29398177
+2026-08-05 15:00:29,078 INFO Searching patents: applicationMetaData.patentNumber:9253332
+2026-08-05 15:00:30,862 INFO Fetching application 13674227
+2026-08-05 15:00:32,750 INFO Searching patents: applicationMetaData.patentNumber:5583812
+2026-08-05 15:00:33,042 INFO [172/200] 5583812 -> NOT FOUND
+2026-08-05 15:00:34,547 INFO Searching patents: applicationMetaData.patentNumber:7251825
+2026-08-05 15:00:36,266 INFO Fetching application 10206363
+2026-08-05 15:00:37,992 INFO Searching patents: applicationMetaData.patentNumber:7174005
+2026-08-05 15:00:39,870 INFO Fetching application 11132542
+2026-08-05 15:00:41,575 INFO Searching patents: applicationMetaData.patentNumber:6517234
+2026-08-05 15:00:41,762 INFO [175/200] 6517234 -> NOT FOUND
+2026-08-05 15:00:43,267 INFO progress 175/200 | ok=82 not_found=93 err=0 | 0.39/s | ETA 1.1 min
+2026-08-05 15:00:43,268 INFO Searching patents: applicationMetaData.patentNumber:6895129
+2026-08-05 15:00:44,989 INFO Fetching application 10135862
+2026-08-05 15:00:46,741 INFO Searching patents: applicationMetaData.patentNumber:7753332
+2026-08-05 15:00:48,627 INFO Fetching application 12503718
+2026-08-05 15:00:50,356 INFO Searching patents: applicationMetaData.patentNumber:6574561
+2026-08-05 15:00:52,066 INFO Fetching application 09822931
+2026-08-05 15:00:53,768 INFO Searching patents: applicationMetaData.patentNumber:5940005
+2026-08-05 15:00:53,955 INFO [179/200] 5940005 -> NOT FOUND
+2026-08-05 15:00:55,457 INFO Searching patents: applicationMetaData.patentNumber:7734251
+2026-08-05 15:00:55,636 INFO [180/200] 7734251 -> NOT FOUND
+2026-08-05 15:00:57,141 INFO Searching patents: applicationMetaData.patentNumber:7928827
+2026-08-05 15:00:58,862 INFO Fetching application 12144141
+2026-08-05 15:01:00,645 INFO Searching patents: applicationMetaData.patentNumber:7868348
+2026-08-05 15:01:02,349 INFO Fetching application 12718937
+2026-08-05 15:01:04,075 INFO Searching patents: applicationMetaData.patentNumber:4879999
+2026-08-05 15:01:04,268 INFO [183/200] 4879999 -> NOT FOUND
+2026-08-05 15:01:05,770 INFO Searching patents: applicationMetaData.patentNumber:6996413
+2026-08-05 15:01:07,539 INFO Fetching application 10792170
+2026-08-05 15:01:09,259 INFO Searching patents: applicationMetaData.patentNumber:5765642
+2026-08-05 15:01:09,516 INFO [185/200] 5765642 -> NOT FOUND
+2026-08-05 15:01:11,019 INFO Searching patents: applicationMetaData.patentNumber:RE47642
+2026-08-05 15:01:12,800 INFO Fetching application 15978302
+2026-08-05 15:01:14,583 INFO Searching patents: applicationMetaData.patentNumber:6784557
+2026-08-05 15:01:16,351 INFO Fetching application 10307450
+2026-08-05 15:01:18,062 INFO Searching patents: applicationMetaData.patentNumber:11823682
+2026-08-05 15:01:19,776 INFO Fetching application 16894271
+2026-08-05 15:01:21,555 INFO Searching patents: applicationMetaData.patentNumber:6367818
+2026-08-05 15:01:23,246 INFO Fetching application 09877544
+2026-08-05 15:01:25,002 INFO Searching patents: applicationMetaData.patentNumber:9680858
+2026-08-05 15:01:26,753 INFO Fetching application 15134845
+2026-08-05 15:01:28,552 INFO Searching patents: applicationMetaData.patentNumber:5855395
+2026-08-05 15:01:28,719 INFO [191/200] 5855395 -> NOT FOUND
+2026-08-05 15:01:30,222 INFO Searching patents: applicationMetaData.patentNumber:6264093
+2026-08-05 15:01:30,387 INFO [192/200] 6264093 -> NOT FOUND
+2026-08-05 15:01:31,893 INFO Searching patents: applicationMetaData.patentNumber:5413015
+2026-08-05 15:01:32,087 INFO [193/200] 5413015 -> NOT FOUND
+2026-08-05 15:01:33,588 INFO Searching patents: applicationMetaData.patentNumber:7497361
+2026-08-05 15:01:35,305 INFO Fetching application 11487593
+2026-08-05 15:01:36,989 INFO Searching patents: applicationMetaData.patentNumber:8364356
+2026-08-05 15:01:38,991 INFO Fetching application 13550155
+2026-08-05 15:01:40,825 INFO Searching patents: applicationMetaData.patentNumber:6616308
+2026-08-05 15:01:42,544 INFO Fetching application 09929843
+2026-08-05 15:01:44,382 INFO Searching patents: applicationMetaData.patentNumber:D668010
+2026-08-05 15:01:46,145 INFO Fetching application 29385064
+2026-08-05 15:01:47,928 INFO Searching patents: applicationMetaData.patentNumber:6779026
+2026-08-05 15:01:49,720 INFO Fetching application 09964104
+2026-08-05 15:01:51,441 INFO Searching patents: applicationMetaData.patentNumber:6733328
+2026-08-05 15:01:53,123 INFO Fetching application 10426794
+2026-08-05 15:01:54,931 INFO Searching patents: applicationMetaData.patentNumber:6630868
+2026-08-05 15:01:56,658 INFO Fetching application 09902541
+2026-08-05 15:01:58,386 INFO progress 200/200 | ok=100 not_found=100 err=0 | 0.38/s | ETA 0.0 min
+2026-08-05 15:02:00,243 INFO DONE. this run: ok=100 not_found=100 errors=0 | summary.csv rows=10365 | outputs in batch/output
