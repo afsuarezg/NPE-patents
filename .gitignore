@@ -10,3 +10,8 @@ usage_logs.db
 batch/output/*
 !batch/output/summary.csv
 batch/_test/
+
+# Licensed/restricted third-party data exports -- must not be committed to
+# this public repo (e.g. litigation-database dumps).
+*restricted-data*.csv
+.DS_Store
