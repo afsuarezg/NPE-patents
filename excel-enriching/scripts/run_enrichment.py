@@ -202,6 +202,16 @@ def stage_ingest(results: Path, output_dir: Path) -> int:
     return from_bigquery.cmd_ingest(args)
 
 
+def _script_path() -> str:
+    """This script's path as the user would type it — the resume command has to
+    be copy-pasteable, so a bare filename will not do."""
+    script = Path(__file__).resolve()
+    try:
+        return str(script.relative_to(Path.cwd()))
+    except ValueError:
+        return str(script)
+
+
 def print_bigquery_instructions(sql_path: Path, n: int, argv_hint: str) -> None:
     print()
     print("=" * 72)
@@ -284,11 +294,13 @@ def main(argv: list[str] | None = None) -> int:
         misses = stage_collect_misses(patents, output_dir)
         if misses and not args.skip_bigquery:
             sql = stage_emit_sql(output_dir, args.bigquery_sample)
-            hint = (f"python {Path(__file__).name} "
+            hint = (f"{sys.executable} {_script_path()} "
                     f"--patents-file {args.patents_file} "
                     f"--resume-bigquery --results ~/Downloads/results.csv")
             if args.output:
                 hint += f" --output {args.output}"
+            if args.output_dir != str(OUTPUT_DIR):
+                hint += f" --output-dir {args.output_dir}"
             print_bigquery_instructions(sql, args.bigquery_sample or len(misses), hint)
             pending = True
 

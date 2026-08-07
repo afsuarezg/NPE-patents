@@ -51,8 +51,19 @@ So when patents are missing, the run exits **10** and prints exactly what to do:
 Validate on a small diverse subset first with `--bigquery-sample 20` — field
 fill rates for pre-2006 patents are not guaranteed.
 
+**If the console errors on `p.inventor`** (that column has not been verified
+against the live table), delete the two `inventor_orig` / `inventor_harm`
+`ARRAY_TO_STRING` lines from the `.sql` and rerun. Ingest tolerates their
+absence: inventors stay blank, everything else still recovers.
+
 **Do not** resume with `batch/from_bigquery.py ingest`: that writes into
 `batch/output/` and undoes the isolation. Always go through `run_enrichment.py`.
+
+**Finish one list's BigQuery loop before starting another.** `output/` is a
+shared cache and `output/not_found.csv` is rewritten on every run. Emitting SQL
+for list A and then running list B before ingesting A's results would match A's
+downloaded rows against B's target set — silently dropping recoveries, with no
+warning. Pass `--output-dir` per list if you need to interleave them.
 
 ## Layout
 
