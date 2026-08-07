@@ -20,7 +20,7 @@ Takes a list of patent numbers and produces a flat, Excel-ready CSV of
 
 Stages, all idempotent — rerun the same command to resume:
 
-1. **read input** — a comma/newline-separated `.txt`, or a CSV with a `patent_id` column
+1. **read input** — a `.txt` list, or a CSV with a patent-number column
 2. **seed** — copy any patent already cached in `batch/output/reports/` into this
    pipeline's cache (read-only against `batch/`, costs no API calls). `--no-seed` disables.
 3. **fetch** — USPTO ODP for whatever is left, into `output/`
@@ -29,6 +29,24 @@ Stages, all idempotent — rerun the same command to resume:
 6. **build** — join the input list against the local summary → results CSV
 
 Exit codes: **0** complete · **10** awaiting a BigQuery run · **2** error.
+
+### Input formats
+
+The patent column is auto-detected: the first of `patent_id`, `patents`,
+`patent_number`, `patent_no`, `patent` that is present, or the only column.
+Override with `--patent-column NAME`.
+
+**Cells holding several patents are split automatically** on `;`, `,`, or `|`.
+The asserters export packs them as `"4446893; 4450876; 4450893"` in one
+`patents` cell, so its 109,183 non-empty cells flatten to **72,496 distinct
+patents**. Reading a cell verbatim would send that whole string to the API as a
+single number.
+
+If no column is recognised the run stops and lists the columns, rather than
+falling back to the second column the way `extract.read_patent_ids()` does —
+on the asserters file that fallback would silently feed `lmi_case_id` values to
+the API. Tokens that do not look like patent numbers are passed through
+unchanged but reported (the asserters file has exactly one, `USD1058875S1`).
 
 ### The BigQuery step is deliberately manual
 
@@ -165,16 +183,48 @@ already-fetched patents, and these are all cached.
 | `batch/enrich_asserters.py` | Joins inventors/applicants/assignees onto the asserters file. |
 | `asserters-...-restricted-data-enriched.csv` | The enriched litigation file (120,328 rows). Gitignored — licensed data. |
 
-## What's next
+## Running the full asserters file
 
-Of the ~72,496 unique patents in the asserters file, **~71,183 are still
-unfetched** (1,312 overlapped `patentlist.csv`, plus these 200). Measured
-estimates:
+```bash
+/Users/andres/Documents/NPE/NPE-patents-1/.venv/bin/python3 \
+    excel-enriching/scripts/run_enrichment.py \
+    --patents-file excel-enriching/asserters-...-restricted-data.csv \
+    --output excel-enriching/asserters_enriched.csv \
+    --delay 1.0
+```
 
-- Full remaining set via ODP: **~58 h (~2.4 days)**
-- Routing pre-1999 straight to BigQuery: **~53 h**
-- `included in random sample` subset only (~22,281): **~18 h**
-- 2006+ bucket only (fastest payoff, 95% hit rate): **~35 h**
+72,496 unique patents; **1,512 already cached** in `batch/` (free via the seed),
+leaving **70,984 to fetch**.
 
-Roughly half of whatever is fetched will need the BigQuery pass afterwards —
-the pipeline's normal two-step design, not extra overhead.
+| Bucket | Count | Expected hit rate |
+|---|---:|---:|
+| 2006+ | 36,516 | 95% |
+| 1999–2006 | 15,137 | 42% |
+| pre-1999 | 11,417 | 0% |
+| `D…` | 6,809 | 94% |
+| `RE…` / `PP…` | 1,105 | ~75% |
+
+Measured cost per patent: **3.53 s** for a hit, **1.74 s** for a miss (at
+`--delay 1.5`). Era-weighted, the full pass is:
+
+| `--delay` | Full run | Peak req/min | |
+|---:|---:|---:|---|
+| 1.5 (default) | 58 h | 34 | safe |
+| 1.25 | 50 h | 40 | safe |
+| **1.0** | **42 h** | 47 | safe — recommended |
+| 0.75 | 33 h | 59 | at the ~60/min ceiling; expect 429s |
+
+Only ~0.5 s of a hit is actual network time — **93% of the wall clock is the
+pacing delay**, which is why the delay is the only lever that matters. Add ~5%
+for transient retries.
+
+The runner checkpoints every patent, so this does not need one sitting: Ctrl-C
+and rerun the same command to resume. Two or three overnight chunks is realistic.
+
+Then **one** BigQuery pass for the ~22,800 expected misses — a single query, not
+thousands. The generated SQL is ~0.27 MB (BigQuery's limit is 1 MB), and free-tier
+cost is unchanged because bytes scanned depends on the columns selected, not the
+size of the target list.
+
+Skipping pre-1999 and sending it straight to BigQuery saves only **5.5 h** —
+misses are cheap, so it is rarely worth the extra complexity.

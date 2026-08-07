@@ -106,13 +106,15 @@ def main(argv: list[str] | None = None) -> int:
 
     p = argparse.ArgumentParser(description=__doc__.strip().splitlines()[0])
     p.add_argument("--patents-file", required=True,
-                   help="Comma-separated .txt or a CSV with a patent_id column.")
+                   help="A .txt list, or a CSV with a patent-number column.")
+    p.add_argument("--patent-column", default=None, metavar="NAME",
+                   help="CSV column holding the patent numbers.")
     p.add_argument("--output", required=True, help="Results CSV to write.")
     p.add_argument("--summary", default=str(SUMMARY),
                    help=f"Summary to join against. Default: {SUMMARY}")
     args = p.parse_args(argv)
 
-    patents = read_input(Path(args.patents_file))
+    patents = read_input(Path(args.patents_file), args.patent_column)
     output = Path(args.output)
     summary_path = Path(args.summary)
     rows = build(patents, output, summary_path)

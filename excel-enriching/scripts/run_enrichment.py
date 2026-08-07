@@ -67,22 +67,92 @@ BQ_CONSOLE = "https://console.cloud.google.com/bigquery"
 # ----------------------------------------------------------------------
 # Input
 # ----------------------------------------------------------------------
-def read_input(path: Path) -> list[str]:
-    """Patent numbers from a ``.csv`` (patent_id column) or a plain text list.
+# Column names that hold patent numbers, in preference order.
+PATENT_COLUMNS = ("patent_id", "patents", "patent_number", "patent_no", "patent")
 
-    The text form is whatever separators the sample files happen to use —
-    test_sample_200.txt is one long comma-separated line, but newline-separated
-    lists are just as common, so split on both.
+# One cell may list several patents. The asserters export uses "; " throughout;
+# comma and pipe are accepted defensively. Whitespace alone is NOT a separator —
+# it would split nothing here and risks mangling an unexpected format.
+CELL_SEPARATORS = re.compile(r"[;,|]+")
+
+# Utility numbers plus the design/reissue/plant/statutory prefixes USPTO issues.
+PATENT_TOKEN = re.compile(r"^(?:D|RE|PP|AI|RX|H|T|X)?\d+$", re.IGNORECASE)
+
+
+def _patent_column(header: list[str] | None, override: str | None) -> int:
+    """Index of the column holding patent numbers.
+
+    extract.read_patent_ids() defaults to the second column when it finds no
+    ``patent_id`` header. That is right for patentlist.csv and badly wrong for
+    the asserters export, whose second column is ``lmi_case_id`` — it would
+    silently feed case IDs to the API. So guess only when there is nothing to
+    guess wrong: a recognised name, or a single column. Otherwise say so.
+    """
+    if not header:
+        raise SystemExit("ERROR: input CSV has no header row. Use a .txt list instead.")
+    lowered = [h.strip().lower() for h in header]
+    if override:
+        if override.strip().lower() not in lowered:
+            raise SystemExit(f"ERROR: column {override!r} not in this CSV. "
+                             f"Columns: {', '.join(header)}")
+        return lowered.index(override.strip().lower())
+    for name in PATENT_COLUMNS:
+        if name in lowered:
+            return lowered.index(name)
+    if len(header) == 1:
+        return 0
+    raise SystemExit(
+        f"ERROR: no patent-number column found. Columns: {', '.join(header)}\n"
+        f"Expected one of: {', '.join(PATENT_COLUMNS)}. "
+        "Pass --patent-column <name> to choose explicitly.")
+
+
+def read_input(path: Path, patent_column: str | None = None) -> list[str]:
+    """Patent numbers from a CSV or a plain text list.
+
+    Cells holding several patents are exploded: the asserters export packs them
+    as ``"4446893; 4450876; 4450893"`` in one ``patents`` cell, so reading the
+    cell verbatim would send that whole string to the API as a single number.
+    120,328 such rows flatten to ~72,500 distinct patents.
+
+    Tokens that do not look like patent numbers are passed through unchanged but
+    reported, matching extract.py's policy of querying exactly what was listed
+    and marking the result honestly rather than guessing at a transformation.
     """
     if not path.exists():
         raise SystemExit(f"ERROR: input file not found: {path}")
+
+    cells: list[str] = []
     if path.suffix.lower() == ".csv":
-        ids = extract.read_patent_ids(path)
+        with open(path, newline="", encoding="utf-8-sig") as f:
+            reader = csv.reader(f)
+            col = _patent_column(next(reader, None), patent_column)
+            cells = [row[col] for row in reader if len(row) > col and row[col].strip()]
     else:
-        ids = [t.strip() for t in re.split(r"[,\s]+", path.read_text()) if t.strip()]
-    ids = extract.dedupe_preserve_order(ids)
+        # A plain list has no structure to mangle, so whitespace counts as a
+        # separator here (it does not for CSV cells). Handles one long
+        # comma-separated line as in test_sample_200.txt, and newline lists.
+        cells = [t for t in re.split(r"\s+", path.read_text()) if t]
+
+    tokens: list[str] = []
+    for cell in cells:
+        tokens.extend(t.strip() for t in CELL_SEPARATORS.split(cell) if t.strip())
+
+    ids = extract.dedupe_preserve_order(tokens)
     if not ids:
         raise SystemExit(f"ERROR: no patent numbers found in {path}")
+
+    if len(tokens) != len(cells):
+        print(f"[input] {len(cells):,} cell(s) -> {len(tokens):,} token(s) "
+              f"-> {len(ids):,} unique")
+
+    odd = [t for t in ids if not PATENT_TOKEN.match(t)]
+    if odd:
+        shown = ", ".join(odd[:5])
+        more = f" (+{len(odd) - 5} more)" if len(odd) > 5 else ""
+        print(f"[input] WARNING: {len(odd)} token(s) do not look like patent "
+              f"numbers and will almost certainly come back not_found: "
+              f"{shown}{more}")
     return ids
 
 
@@ -236,7 +306,11 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
         description="Enrich a patent list with inventors/applicants/assignees.",
         formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("--patents-file", required=True,
-                   help="Comma-separated .txt, or a CSV with a patent_id column.")
+                   help="A .txt list, or a CSV with a patent-number column. "
+                        "Cells holding several patents are split automatically.")
+    p.add_argument("--patent-column", default=None, metavar="NAME",
+                   help="CSV column holding the patent numbers. Default: the "
+                        f"first of {', '.join(PATENT_COLUMNS)} that is present.")
     p.add_argument("--output", default=None,
                    help="Results CSV. Default: excel-enriching/<input-stem>_results.csv")
     p.add_argument("--output-dir", default=str(OUTPUT_DIR),
@@ -273,8 +347,8 @@ def main(argv: list[str] | None = None) -> int:
     output = Path(args.output) if args.output else \
         EXCEL_DIR / f"{patents_file.stem}_results.csv"
 
-    patents = read_input(patents_file)
-    print(f"[input] {len(patents)} unique patent(s) from {patents_file.name}")
+    patents = read_input(patents_file, args.patent_column)
+    print(f"[input] {len(patents):,} unique patent(s) from {patents_file.name}")
     print(f"[data]  everything extracted stays in {output_dir}")
 
     pending = False
