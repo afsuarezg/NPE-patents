@@ -311,6 +311,9 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     p.add_argument("--patent-column", default=None, metavar="NAME",
                    help="CSV column holding the patent numbers. Default: the "
                         f"first of {', '.join(PATENT_COLUMNS)} that is present.")
+    p.add_argument("--limit", type=int, default=None, metavar="N",
+                   help="Process only the first N unique patents, in input "
+                        "order. Useful for a bounded trial run.")
     p.add_argument("--output", default=None,
                    help="Results CSV. Default: excel-enriching/<input-stem>_results.csv")
     p.add_argument("--output-dir", default=str(OUTPUT_DIR),
@@ -348,6 +351,12 @@ def main(argv: list[str] | None = None) -> int:
         EXCEL_DIR / f"{patents_file.stem}_results.csv"
 
     patents = read_input(patents_file, args.patent_column)
+    if args.limit is not None:
+        # Slice here, not in extract: every later stage (misses, BigQuery, the
+        # results CSV) must see the same list, or the deliverable would demand
+        # summary rows for patents that were never fetched.
+        patents = patents[:args.limit]
+        print(f"[input] --limit {args.limit}: taking the first {len(patents):,}")
     print(f"[input] {len(patents):,} unique patent(s) from {patents_file.name}")
     print(f"[data]  everything extracted stays in {output_dir}")
 
