@@ -1,0 +1,201 @@
+input_patent_number,patent_number,application_number,inventors,applicants,original_assignees,assignee_type,cpc_subclass,art_unit,status,source
+10058464,10058464,15290004,Brandon David Naber; Kurosh Nahavandi; Nathan Wray Matheny; Michael T. Brubaker; Charles Louis Crouch; Clifford Edwin Lambarth; Jason James Wroblewski,Stryker Corporation,STRYKER CORPORATION,organization,A61G;B60P,3612,ok,USPTO
+10130123,10130123,15430317,Nicholas Jay HATTON; Steven CHRISTENSEN,"JUUL LABS, INC.","PAX LABS, INC.",organization,G01L;H05B;A24F,2833,ok,USPTO
+10153886,10153886,15352435,Young Hoon KWON; Ahmad Reza HEDAYAT,"NEWRACOM, INC.",ATLAS GLOBAL TECHNOLOGIES LLC,organization,H04L;H04W,2471,ok,USPTO
+10224455,10224455,14100999,Min-Hsun HSIEH; Chih-Chiang LU; Ching-Pu TAI,EPISTAR CORPORATION,EDISONLED LLC,organization,H10H;Y10T;H05B,3992,ok,USPTO
+10324468,10324468,15818226,Jason S. Arbuckle; Steven J. Andrasko; Andrew J. Przybyl,Brunswick Corporation,BRUNSWICK CORPORATION,organization,G05D;B63B;B63H;B63J;G08G,3668,ok,USPTO
+10342390,10342390,15984871,James Allen AUSTIN III; Nathaniel Faltin Dutton SCHULTZ,LIBERTY HARDWARE MFG. CORP.,LIBERTY HARDWARE MFG. CORP.,organization,A47K,3754,ok,USPTO
+10572896,10572896,16403204,Jonathan S. Steuer; Christopher W. Otto,"Anonymous Media Research, LLC",ANONYMOUS MEDIA LLC,organization,G06Q;H04L,2421,ok,USPTO
+10616638,,,,,,,,,not_found,
+10822165,10822165,15884342,Xin WANG; Jiangqun CHEN,,NINE STARS GROUP (U.S.A) INC.,organization,B65F,2846,ok,USPTO
+11823682,11823682,16894271,Sung-wook CHOI; Hee-seob RYU; Hee-ran LEE; Sung-pil HWANG,"SAMSUNG ELECTRONICS CO., LTD.","SAMSUNG ELECTRONICS CO., LTD.",organization,G10L;H04N;G06F,2671,ok,USPTO
+12194289,12194289,17019468,Tal GOLLAN,Virility Medical Ltd.,VIRILITY MEDICAL LTD.,organization,A61N;A61F,3792,ok,USPTO
+12263145,12263145,18926907,Herriot TABUTEAU,AXSOME MALTA LTD.,"WILMINGTON TRUST, NATIONAL ASSOCIATION",organization,A61K,1627,ok,USPTO
+4561979,,,,,,,,,not_found,
+4781842,,,,,,,,,not_found,
+4798165,,,,,,,,,not_found,
+4879999,,,,,,,,,not_found,
+4887064,,,,,,,,,not_found,
+4892528,,,,,,,,,not_found,
+5109414,,,,,,,,,not_found,
+5117399,,,,,,,,,not_found,
+5175430,,,,,,,,,not_found,
+5220604,,,,,,,,,not_found,
+5224376,,,,,,,,,not_found,
+5242207,,,,,,,,,not_found,
+5269154,,,,,,,,,not_found,
+5327144,,,,,,,,,not_found,
+5393438,,,,,,,,,not_found,
+5413015,,,,,,,,,not_found,
+5435661,,,,,,,,,not_found,
+5445288,,,,,,,,,not_found,
+5539917,,,,,,,,,not_found,
+5542237,,,,,,,,,not_found,
+5544360,,,,,,,,,not_found,
+5560052,,,,,,,,,not_found,
+5568167,,,,,,,,,not_found,
+5572953,,,,,,,,,not_found,
+5583812,,,,,,,,,not_found,
+5588280,,,,,,,,,not_found,
+5603322,,,,,,,,,not_found,
+5621780,,,,,,,,,not_found,
+5631946,,,,,,,,,not_found,
+5635995,,,,,,,,,not_found,
+5638722,,,,,,,,,not_found,
+5654433,,,,,,,,,not_found,
+5657317,,,,,,,,,not_found,
+5674000,,,,,,,,,not_found,
+5694995,,,,,,,,,not_found,
+5709999,,,,,,,,,not_found,
+5714421,,,,,,,,,not_found,
+5721906,,,,,,,,,not_found,
+5736783,,,,,,,,,not_found,
+5747544,,,,,,,,,not_found,
+5761605,,,,,,,,,not_found,
+5765642,,,,,,,,,not_found,
+5779967,,,,,,,,,not_found,
+5834223,,,,,,,,,not_found,
+5837311,,,,,,,,,not_found,
+5840535,,,,,,,,,not_found,
+5848396,,,,,,,,,not_found,
+5855395,,,,,,,,,not_found,
+5888365,,,,,,,,,not_found,
+5890135,,,,,,,,,not_found,
+5892777,,,,,,,,,not_found,
+5897576,,,,,,,,,not_found,
+5900173,,,,,,,,,not_found,
+5911070,,,,,,,,,not_found,
+5922194,,,,,,,,,not_found,
+5931544,,,,,,,,,not_found,
+5940005,,,,,,,,,not_found,
+5970238,,,,,,,,,not_found,
+5977454,,,,,,,,,not_found,
+5982103,,,,,,,,,not_found,
+6022003,,,,,,,,,not_found,
+6022562,,,,,,,,,not_found,
+6027598,,,,,,,,,not_found,
+6047930,,,,,,,,,not_found,
+6065727,,,,,,,,,not_found,
+6089385,,,,,,,,,not_found,
+6108715,,,,,,,,,not_found,
+6133451,,,,,,,,,not_found,
+6138060,,,,,,,,,not_found,
+6139859,,,,,,,,,not_found,
+6143798,,,,,,,,,not_found,
+6168288,,,,,,,,,not_found,
+6206830,,,,,,,,,not_found,
+6216613,,,,,,,,,not_found,
+6226506,,,,,,,,,not_found,
+6240697,,,,,,,,,not_found,
+6246400,,,,,,,,,not_found,
+6247020,,,,,,,,,not_found,
+6257752,,,,,,,,,not_found,
+6264093,,,,,,,,,not_found,
+6344053,,,,,,,,,not_found,
+6351799,,,,,,,,,not_found,
+6367818,6367818,09877544,Antonin A. Meibock; John E. Svensson,,"BANK ONE, NA",organization,,3661,ok,USPTO
+6405777,,,,,,,,,not_found,
+6420733,6420733,09922687,Norikatsu Koide; Shinya Asami; Junichi Umezaki; Masayoshi Koike; Shiro Yamasaki; Seiji Nagai,,"TOYODA GOSEI CO., LTD.",organization,H10H;H10D;B82Y;Y10S,2825,ok,USPTO
+6435686,,,,,,,,,not_found,
+6517234,,,,,,,,,not_found,
+6528075,6528075,09917091,James H. Brown; Robert Kleiman,,"INTERNATIONAL FLORA TECHNOLOGIES, LTD.",organization,,1615,ok,USPTO
+6538908,6538908,10167557,Balu Balakrishnan; Alex B. Djenguerian; Leif O. Lund,,,,H02M,2839,ok,USPTO
+6557103,,,,,,,,,not_found,
+6564600,,,,,,,,,not_found,
+6574561,6574561,09822931,John Franklin Alexander; Gerald Merckel; J. David Lambert,,"UNIVERSITY OF NORTH FLORIDA, THE",organization,,2862,ok,USPTO
+6616308,6616308,09929843,Bradford B. Jensen; Roger D. Bentley; Kim I. McCavit,,"JENESIS INTERNATIONAL, INC.",organization,,2875,ok,USPTO
+6630868,6630868,09902541,Michael H. Perrott; Rex T. Baird; Yunteng Huang,,"SILICON LABORATORIES, INC.",organization,H04L;H03L,2819,ok,USPTO
+6631375,,,,,,,,,not_found,
+6644295,6644295,10114915,Danial Jones,,"SMART PARTS, INC.",organization,F41B,3644,ok,USPTO
+6674289,,,,,,,,,not_found,
+6687278,,,,,,,,,not_found,
+6704891,6704891,10453368,Steven Cameron Woo; John Philip Privitera; Mark Alan Horowitz,,PAPST LICENSING GMBH & CO. KG,organization,G11C,2133,ok,USPTO
+6709223,6709223,10254047,Joseph J. Walto; Ronald T. Keagle; Philip G. Stalpes,,,,E02F;B62D,3652,ok,USPTO
+6718368,,,,,,,,,not_found,
+6719717,,,,,,,,,not_found,
+6726726,6726726,09785714,Carl A. Caspers,,"CASPERS, BARBARA J.",individual,,3738,ok,USPTO
+6733328,6733328,10426794,Chen Che Lin; Te Kuang Wei,,ULTRA PRODUCTS INC.,organization,H02G;B65H;H04M,2833,ok,USPTO
+6763998,,,,,,,,,not_found,
+6766216,6766216,09940687,Glenn A. Erichsen; Jiannan Zhou; Mira K. Sahney; Michael Knaupp,,FLOW INTERNATIONAL CORPORATION,organization,,2125,ok,USPTO
+6768526,6768526,09871618,Fang-Chuan Ho; Lai-Chang Lin,,INDUSTRIAL TECHNOLOGY RESEARCH INSTITUTE,organization,G02B;H04N,2826,ok,USPTO
+6779026,6779026,09964104,Bruce Edward Stuckman; Barry James Sullivan; Wayne Robert Heinmiller; Richard Omanson; Jordan Howard Light; Robert Wesley Bossemeyer JR.; James Richard Morse; Kent E. Genin,,"SBC HOLDINGS PROPERTIES, L.P.",organization,,2155,ok,USPTO
+6784557,6784557,10307450,Yoshifumi Nakamura; Ryuichi Sahara; Nozomi Shimoishizaka; Kazuyuki Kainou; Keiji Miki; Kazumi Watase; Yasutake Yaguchi,,"MATSUSHITA ELECTRIC INDUSTRIAL CO., LTD.",organization,H10W,2818,ok,USPTO
+6792651,6792651,10185942,William R. Weiland; Robert A. Ulibarri,,"WEILAND SLIDING DOORS & WINDOWS, INC.",organization,E06B;E05D,3676,ok,USPTO
+6802894,6802894,10179881,Dmitri Brodkin; Carlino Panzera; Paul Panzera,,JENERIC/PENTRON INCORPORATED,organization,C03C;A61K;C03B,1755,ok,USPTO
+6895129,6895129,10135862,Zhimin Liu; Mark S. Wang; Shifang Li; Wenhui Wang; Yanbin Shao,,"OPLINK COMMUNICATIONS, INC.",organization,G02F,2874,ok,USPTO
+6901251,,,,,,,,,not_found,
+6916259,6916259,10630856,Dale W. Kohler; Kenneth E. Sherman,,"STX, LLC",organization,A63B,3711,ok,USPTO
+6918215,6918215,09809307,Robert K. Smith,,LONGLAC WOOD INDUSTRIES INC.,organization,E04F,3635,ok,USPTO
+6933291,,,,,,,,,not_found,
+6946969,6946969,10336128,John C. Pederson,,"911EP, INC.",organization,B60Q;F21Y;G09F;F21W;G08B;Y10S,2636,ok,USPTO
+6959959,6959959,10972913,Mark Roush,,VANGUARD NATIONAL TRAILER CORP.,organization,B62D,3612,ok,USPTO
+6981818,6981818,11024558,Jeffrey M. Lange,,"TRACKOUT HOLDING COMPANY, LLC",organization,E01C,3671,ok,USPTO
+6996413,6996413,10792170,Eric Inselberg,,"INSELBERG INTERACTIVE, LLC",organization,H04H;A63F;H04W,2681,ok,USPTO
+7083898,7083898,11160744,Todd C. Bailey; Colin J. Brodsky; Allen H. Gabor,,INTERNATIONAL BUSINESS MACHINES CORPORATION,organization,H10P;H10W;G03F,2826,ok,USPTO
+7087123,7087123,11226991,Daniel W. Lynn,,"OZONE INTERNATIONAL, LLC",organization,A23B;A61L;B05B;B08B,1746,ok,USPTO
+7106183,7106183,10926052,Suk Ki Hong,,NESA INTERNATIONAL INCORPORATED,organization,B60R;G01S;G08G,2612,ok,USPTO
+7108887,7108887,10234611,Osvaldo A. Chu; Yongsoo Chung; Mark A. Pepper,,"TROPICANA PRODUCTS, INC.",organization,A23L,1761,ok,USPTO
+7116438,7116438,10747267,Jun Maeoka; Yoshiaki Morimoto; Motoaki Satoyama; Koji Doi; Shinya Iguchi,,"HITACHI, LTD.",organization,G06Q,2835,ok,USPTO
+7149989,7149989,10947498,Viswanathan Lakshmanan; Alan Holesovsky; Lisa M. Miller; Jonathan P. Kuppinger,,LSI LOGIC CORPORATION,organization,G06F,2825,ok,USPTO
+7174005,7174005,11132542,"Ryan Scott Rodkey; John Frank Rodkey, Jr.; David Lynn Hickey; Darren Lynn Ross",,"TECHRADIUM, INC.",organization,H04L,2614,ok,USPTO
+7178971,7178971,10017661,Man Hay Pong; Franki Ngai Kit Poon; Joe Chui Pong Liu,,"HONG KONG, THE UNIVERSITY OF",organization,H05B;Y10S,2821,ok,USPTO
+7204607,7204607,10940860,Tadashi Yano; Masanori Shimizu,,MATSUSHITA ELECTRIC INDUSTRIAL CO. LTD.,organization,F21K;F21Y;H05B;F21L;F21S;F21V,2875,ok,USPTO
+7229478,7229478,10996415,Michael A. Masini,,,,A61B;A61F,3738,ok,USPTO
+7251825,7251825,10206363,Daniel Collet,,NAGRAVISION S.A.,organization,H04L,2134,ok,USPTO
+7254906,7254906,10373133,Kwame Morris; Martin Salem,,"CREATIVE PRODUCTS SOLUTIONS, LLC",organization,A43B,3728,ok,USPTO
+7284418,7284418,11144992,Jeffrey Yin; Jen-Huang A. Chiou; John T. Meagher,,"MOTOROLA, INC.",organization,B60C,2855,ok,USPTO
+7315443,7315443,11038591,Peter Allen,,"THINK PRODUCTS, INC.",organization,E05B,2835,ok,USPTO
+7336788,,,,,,,,,not_found,
+7354317,7354317,11600397,David L. Witham; Roberto E. Arance; Keith M. Crawford; Michael A. Pedersen; Michael A. Jacques,,"ULTRAVIOLET DEVICES, INC.",organization,F21V,2833,ok,USPTO
+7357171,7357171,10802385,James V. Miller,,QUALITAS MANUFACTURING INC.,organization,E06B,3634,ok,USPTO
+7392300,7392300,10753841,Raghu Anantharangachar; Basanth Chigatrei Gowda; Arun Rao Poghul,,HEWLETT-PACKARD DEVELOPMENT COMPANY L.P.,organization,H04L,2157,ok,USPTO
+7497361,7497361,11487593,Sameh Guirgis,,"FATIGUE FRACTURE TECHNOLOGY, LLC",organization,F16C;Y10T;B23D,3724,ok,USPTO
+7647583,7647583,10249938,Robert M. Zeidman; Daniel R. Hafeman,,ZEIDMAN TECHNOLOGIES,organization,G06F,2192,ok,USPTO
+7734251,,,,,,,,,not_found,
+7753332,7753332,12503718,Dugan O'Keene,,"PEERLESS INDUSTRIES, INC.",organization,F16M;Y10S,3632,ok,USPTO
+7868348,7868348,12718937,Jun Ho JANG; Jun Seok Ha,,"SUZHOU LEKIN SEMICONDUCTOR CO., LTD.",organization,H10H,2822,ok,USPTO
+7914611,7914611,11746953,John H. Vrzalik; Alan L. Bartlett; Royce Johnson,,"KCI LICENSING, INC.",organization,A47C;A61G,1775,ok,USPTO
+7928827,7928827,12144141,Julio Urrea; James J. Beckert; Gary M. Bold; Seibang Oh; Juergen Scheele,,"LITTELFUSE, INC.",organization,H01H,2835,ok,USPTO
+8141843,8141843,12347051,Vladimir Rimboym; Vladimir Etinger,,"DRESSER, INC.",organization,F16K;Y10T,3753,ok,USPTO
+8256916,8256916,13098482,Simon N. Richmond,,,,F21S;F21Y;F21V;F21W;Y02B,2885,ok,USPTO
+8364356,8364356,13550155,Christopher Lee Young; Jason Lee Magnuson; Spencer Lee Mindeman,,"JPMORGAN CHASE BANK, N.A., AS ADMINISTRATIVE AGENT",organization,F15B;Y10T;B62D;E02F;F16H,3667,ok,USPTO
+8467844,8467844,12887427,James Lee Rea; Stephen W. Blakely,,"NEUROVISION MEDICAL PRODUCTS, INC.",organization,A61B;Y10T;A61M,3739,ok,USPTO
+8533628,8533628,11735477,Gary B. Rohrabaugh; Scott A. Sherman,,SOFTSOURCE CORPORATION,organization,G06F;H04L;G06Q;G09G,2177,ok,USPTO
+8691232,8691232,13010985,MIKA K. DERYNCK; Stephen M. Kelsey,,,,A61K;A61P;C07K,1642,ok,USPTO
+8732584,8732584,12942771,Lawrence Lee; Ed H. Chi,,PALO ALTO RESEARCH CENTER INCORPORATED,organization,G06Q;G06F;H04L,2179,ok,USPTO
+9014943,9014943,13729951,Charles Mohn; Christopher A. Sekula; Sarat Kakumanu; Odell R. Tuttle; Daniel P. Fuglewicz; Peter S. Anderson; Thomas J. Martin JR.,XRS CORPORATION,XRS CORPORATION,organization,G09B;H04L;H04W;G06F;G06Q;G07C;G08G,3667,ok,USPTO
+9038590,9038590,14091398,Gary E Keffer,"Crossroads Machine, Inc.","Crossroads Machine, Inc.",organization,B01F;F02M;Y02T,3747,ok,USPTO
+9044056,9044056,13836026,Johnny Chen,"Willis Electric Co., Ltd.","WILLIS ELECTRIC CO., LTD",organization,A47G;F21S;A41G;F21V;F21W;H01R,2875,ok,USPTO
+9078488,9078488,14535448,Adrian Meir; Daniel A. Podhajny,"NIKE, Inc.","NIKE, INC.",organization,D04B;D10B,3765,ok,USPTO
+9084601,9084601,13832522,Kyle P. Moore; Frederick E. Shelton IV; William B. Weisenburgh II; Jerome R. Morgan; Mark H. Ransick; Eugene L. Timperman,"ETHICON ENDO-SURGERY, INC.","ETHICON ENDO-SURGERY, INC.",organization,A61B,3721,ok,USPTO
+9095372,9095372,14298419,Ralph Stearns; Kurt Azarbarzin; Timothy J. Nolan,"SurgiQuest, Inc.","JPMORGAN CHASE BANK, N.A., AS ADMINISTRATIVE AGENT",organization,A61B;A61M,3763,ok,USPTO
+9121076,9121076,13546385,Todd G. Smith; Derek S. Dengel,,BERRY METAL COMPANY,organization,C21B;F27D,1733,ok,USPTO
+9253332,9253332,13674227,Thomas Dye; Thomas Dundon,VPN Multicast Technologies LLC,"MEETRIX COMMUNICATIONS, INC.",organization,H04L;H04M;H04N,2656,ok,USPTO
+9377024,9377024,13912952,Robert C. Auerbach,"Candyrific, LLC","CANDYRIFIC, LLC",organization,F04D;A23G,3749,ok,USPTO
+9406913,9406913,14749300,Daniel Huang; Matthew Brand,"Mophie, Inc.",MOPHIE INC.,organization,H01M;Y10T;G01R;H02J;G06F;H04B;H04M,2835,ok,USPTO
+9435979,9435979,14844265,Vadym Chalenko,,"BEASTGRIP, CO.",organization,G02B;H04N;G03B,2872,ok,USPTO
+9549388,9549388,15099960,Mark Jefferson Reed; Stephen Michael Palik,"Traxcell Technologies, LLC","TRAXCELL TECHNOLOGIES, LLC",organization,H04W;G01S,2644,ok,USPTO
+9643929,9643929,14944546,David Alexander LEARMONTH; Gabriela Alexandra GRASA; Antonio ZANOTTI-GEROSA,"BIAL - PORTELA & C.A., S.A.","BIAL - PORTELA & C.A., S.A.",organization,C07D;A61P;A61K,1624,ok,USPTO
+9680858,9680858,15134845,Stephen Boyer; Nagarjuna Venna; Philip John Steuart Gladstone; Nicholas Whalen,"BitSight Technologies, Inc.","BITSIGHT TECHNOLOGIES, INC.",organization,H04L;G06Q;G06F,2431,ok,USPTO
+9772970,9772970,14014128,Yong LUO; Ian FULLERTON; Benjamin Francis FROEMMING; Morten Werner LUND,Atmel Corporation,ATMEL CORPORATION,organization,G06F,2185,ok,USPTO
+9945504,9945504,14305802,Andreas Bichler,Trelleborg Pipe Seals Duisburg GmbH,TRELLEBORG PIPE SEALS DUISDURG GMBH,organization,F16L;B29C;B29K;B29L;B32B,3753,ok,USPTO
+D448800,D448800,29139697,Richard L. Lariviere JR.; D. Marie Lariviere,,,,B26B,2913,ok,USPTO
+D451914,,,,,,,,,not_found,
+D457051,D457051,29137212,Paul R. Davis,,"VIDEX, INC.",organization,,2911,ok,USPTO
+D466851,D466851,29144375,Peter Pfeiffer; Murat Guenak; Hans-Dieter Futschik; Claus Hieke,,DAIMLERCHRYSLER AG,organization,,2913,ok,USPTO
+D491764,D491764,29192661,Marco Munari,,,,,2912,ok,USPTO
+D544050,D544050,29243751,Randall T. Webber,,"HOIST FITNESS SYSTEMS, INC.",organization,,2915,ok,USPTO
+D545032,D545032,29253114,Michael Wolf,,"INTERNATIONAL SEAWAY TRADING CORPORATION, INC.",organization,,2912,ok,USPTO
+D556892,D556892,29237405,Yung Chen,,"SQUEEZE BREEZE/CIRCULAIR, A DIVISION OF GLJ, LLC",organization,,2916,ok,USPTO
+D641135,D641135,29362275,FRANK ZARABI,,"ROCK FIT, LLC",organization,,2913,ok,USPTO
+D656580,D656580,29398177,Stephen P. Huda; Michael J. Sherman; Steven J. Haehn,,"KX TECHNOLOGIES, LLC",organization,,2911,ok,USPTO
+D668010,D668010,29385064,Timothy Nicholas STICKNEY; Peter David Gammack; James Dyson,,DYSON LIMITED,organization,,2917,ok,USPTO
+D744281,D744281,29510847,Steven Bryan Dunn; Mark A. Hatherill; Kevin Douglas Johnson; Matthew Joseph Saxton,"MUNCHKIN, INC.","JPMORGAN CHASE BANK, N.A.",organization,A47G,2918,ok,USPTO
+D777022,D777022,29520273,David B. Barnett,,POPSOCKETS LLC,organization,,2919,ok,USPTO
+D862177,D862177,29624126,Roy Joseph Seiders; Derek Sullivan; Erik Steven Larson; Alex Baires,"YETI Coolers, LLC","YETI COOLERS, LLC",organization,,2916,ok,USPTO
+D870789,D870789,29672927,Marc Blanchard; Ludovic Boinnard,"100% SPEEDLAB, LLC","100% SPEEDLAB, LLC",organization,,2919,ok,USPTO
+D984249,D984249,29882106,Quan Deng,"Dongguan Fangde Network Technology Co., Ltd.","DONGGUAN CHENFEI NETWORK TECHNOLOGY CO., LTD.",organization,,2918,ok,USPTO
+RE35921,,,,,,,,,not_found,
+RE41489,RE41489,11799611,Robert F. Reder; Paul D. Goldenheim; Robert F. Kaiko,,PURDUE PHARMA L.P.,organization,A61K,1618,ok,USPTO
+RE43539,RE43539,11798773,Tsugio Takahashi,,ELPIDA MEMORY INC.,organization,H03K,2816,ok,USPTO
+RE47642,RE47642,15978302,John Christopher Harvey; James William Cuddihy,Personalized Media Communications LLC,CONTENTNEXUS LLC,organization,H04N;G06Q,3992,ok,USPTO

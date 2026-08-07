@@ -148,7 +148,11 @@ Outputs (all gitignored under `output/`):
   exports cleanly to CSV; matching is on a normalized key (prefix + zero-stripped
   digits) computed identically in SQL and Python, so `D0343281` ↔ `D343281`.
 - `recovered_from_gpat.csv` — same schema as `summary.csv`; recovered
-  rows carry `status = ok-gpat`, unrecovered stay `not_found`.
+  rows carry `status = ok-gpat`, unrecovered stay `not_found`. Recovered
+  columns: `inventors`, `original_assignees`, CPC, art unit, dates.
+  **`applicants` is always blank** — Google Patents has no applicant field, and
+  for the pre-2006 grants this recovers, an applicant distinct from the inventor
+  mostly does not exist (that concept begins with the AIA, 2012-09-16).
 - `gpat_still_missing.csv` — the patents BigQuery didn't return (includes the ~3
   invalid input numbers, e.g. `10096099`, that aren't real granted patents).
 
@@ -160,6 +164,11 @@ Outputs (all gitignored under `output/`):
 markers** — commit or stash `summary.csv` first (`git add -A && git commit`) so a
 bad merge is one `git checkout -- batch/output/summary.csv` away. It is off by
 default; review `recovered_from_gpat.csv` before merging.
+
+> **The 2,431 patents already recovered here predate the `inventor` column.**
+> Their cached `reports/*.json` came from an export that never had it, so
+> `--rebuild-summary` will not backfill their inventors. Re-run the query and
+> re-ingest if those are wanted.
 
 **Caveats (why validate on a sample first):**
 - The original `assignee` string can be sparse for old patents; the script falls

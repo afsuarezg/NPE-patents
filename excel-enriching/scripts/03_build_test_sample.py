@@ -28,17 +28,15 @@ self-consistent (same seed -> same sample), which the original was not.
 import csv
 import random
 import re
-from pathlib import Path
 
-from _summary_path import resolve_summary
+from _paths import BATCH_SUMMARY, EXCEL_DIR, REPO_ROOT, find_input
 
-# excel-enriching/scripts/ -> excel-enriching/ -> NPE-patents-1/
-EXCEL_DIR = Path(__file__).resolve().parent.parent
-REPO_ROOT = EXCEL_DIR.parent
-
-RESTRICTED = REPO_ROOT / "asserters-with-codes-extended-2026-08-03PDT20-57-17-restricted-data.csv"
-# Only the patent-number column is used here, so the older schema is fine too.
-SUMMARY = resolve_summary(require_new_columns=False)
+ASSERTERS = "asserters-with-codes-extended-2026-08-03PDT20-57-17-restricted-data.csv"
+RESTRICTED = find_input(EXCEL_DIR / ASSERTERS, REPO_ROOT / ASSERTERS)
+# Deliberately the BATCH summary, not this pipeline's: the point is to exclude
+# patents already fetched there so the sample probes genuinely unknown ones.
+# Read-only, and only the patent-number column is used.
+SUMMARY = BATCH_SUMMARY
 # Writes to a NEW file rather than clobbering the authoritative test_sample_200.txt.
 OUT = EXCEL_DIR / "test_sample_200_regenerated.txt"
 

@@ -305,9 +305,13 @@ def summary_row(input_pn: str, resolved_form: str, report: dict, status: str) ->
 
     ``ok-gpat`` rows (see ``from_bigquery.row_to_report``) stuff assignee names
     into ``report["applicants"]`` as an internal fallback vessel for
-    ``original_assignees()`` — that is not real applicant data (Google Patents
-    Public Data isn't queried for applicants or inventors), so both columns are
-    left blank for that status rather than surfacing a mislabeled value.
+    ``original_assignees()`` — that is not real applicant data, so the
+    ``applicants`` column is left blank for that status rather than surfacing a
+    mislabeled value. Google Patents has no applicant field, and for the
+    pre-2006 grants BigQuery recovers, an applicant distinct from the inventor
+    largely does not exist (that concept begins with the AIA, 2012-09-16).
+    ``inventors`` *is* real for ``ok-gpat`` — it comes from the table's own
+    ``inventor`` column — so it is emitted normally.
     """
     assignees = original_assignees(report)
     is_gpat = status == "ok-gpat"
@@ -315,7 +319,7 @@ def summary_row(input_pn: str, resolved_form: str, report: dict, status: str) ->
         "input_patent_number": input_pn,
         "patent_number": report.get("patent_number", ""),
         "application_number": report.get("application_number", ""),
-        "inventors": "" if is_gpat else "; ".join(inventor_names(report)),
+        "inventors": "; ".join(inventor_names(report)),
         "applicants": "" if is_gpat else "; ".join(applicant_names(report)),
         "original_assignees": "; ".join(assignees),
         "assignee_type": assignee_type(assignees),

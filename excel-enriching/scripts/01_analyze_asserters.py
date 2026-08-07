@@ -15,11 +15,14 @@ import re
 from collections import Counter
 from pathlib import Path
 
-# excel-enriching/scripts/ -> excel-enriching/ -> NPE-patents-1/
-REPO_ROOT = Path(__file__).resolve().parent.parent.parent
+from _paths import EXCEL_DIR, REPO_ROOT, find_input
 
-RESTRICTED = REPO_ROOT / "asserters-with-codes-extended-2026-08-03PDT20-57-17-restricted-data.csv"
-PATENTLIST = REPO_ROOT / "patentlist.csv"
+# Both inputs have moved as the repo was reorganized (the asserters export into
+# excel-enriching/, patentlist.csv into batch/), so accept either location.
+ASSERTERS = "asserters-with-codes-extended-2026-08-03PDT20-57-17-restricted-data.csv"
+RESTRICTED = find_input(EXCEL_DIR / ASSERTERS, REPO_ROOT / ASSERTERS)
+PATENTLIST = find_input(REPO_ROOT / "batch" / "patentlist.csv",
+                        REPO_ROOT / "patentlist.csv")
 
 
 def normalize_key(s: str) -> str:

@@ -16,6 +16,12 @@ batch/output/*
 !batch/output/summary.csv
 batch/_test/
 
+# Same rule for the excel-enriching pipeline, which keeps its own extracted
+# data rather than writing into batch/output/. The per-patent report JSONs and
+# the BigQuery query/result files stay local; only summary.csv is tracked.
+excel-enriching/output/*
+!excel-enriching/output/summary.csv
+
 # Licensed/restricted third-party data exports -- must not be committed to
 # this public repo (e.g. litigation-database dumps).
 *restricted-data*.csv

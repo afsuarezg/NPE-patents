@@ -27,10 +27,16 @@ dependency** — just the BigQuery *sandbox* (a Google login, no billing):
 ``ingest`` writes ``batch/output/recovered_from_gpat.csv`` (the same schema as
 ``summary.csv``) and, with ``--merge``, folds the recovered rows into the
 tracked ``summary.csv`` (recovered rows get ``status = ok-gpat`` so their
-Google-Patents provenance stays visible). Google Patents Public Data isn't
-queried for inventors or applicants, so those two columns are left blank for
-``ok-gpat`` rows — only ``original_assignees``, CPC, art unit, and dates are
-recovered.
+Google-Patents provenance stays visible). Recovered columns: ``inventors``,
+``original_assignees``, CPC, art unit, and dates. **``applicants`` is always
+blank** for ``ok-gpat`` — Google Patents has no applicant field, and for the
+pre-2006 grants this recovers, an applicant distinct from the inventor mostly
+does not exist (the concept begins with the AIA, 2012-09-16).
+
+NOTE: the 2,413 ``ok-gpat`` rows already in ``batch/output/`` predate the
+inventor column and will NOT gain inventors from ``--rebuild-summary`` — their
+cached ``reports/*.json`` were written from an export that never had it. Re-run
+the query and re-ingest if those inventors are wanted.
 
 All the topic derivations, the summary-row shape, and the summary rebuild are
 imported from :mod:`batch.extract` verbatim — this module only shapes each
@@ -71,6 +77,7 @@ BQ_TABLE = "patents-public-data.patents.publications"
 RESULT_COLUMNS = [
     "match_key", "publication_number", "application_number",
     "grant_date", "filing_date", "assignee_orig", "assignee_harm",
+    "inventor_orig", "inventor_harm",
     "art_unit", "cpc_primary", "cpc_all", "uspc_all",
 ]
 
@@ -172,6 +179,8 @@ matched AS (
     p.filing_date,
     ARRAY_TO_STRING(p.assignee, '|')                                               AS assignee_orig,
     ARRAY_TO_STRING(ARRAY(SELECT a.name FROM UNNEST(p.assignee_harmonized) a), '|') AS assignee_harm,
+    ARRAY_TO_STRING(p.inventor, '|')                                               AS inventor_orig,
+    ARRAY_TO_STRING(ARRAY(SELECT i.name FROM UNNEST(p.inventor_harmonized) i), '|') AS inventor_harm,
     IFNULL(p.art_unit, '')                                                         AS art_unit,
     ARRAY_TO_STRING(ARRAY(SELECT c.code FROM UNNEST(p.cpc) c WHERE c.first), ';')  AS cpc_primary,
     ARRAY_TO_STRING(ARRAY(SELECT c.code FROM UNNEST(p.cpc) c), ';')                AS cpc_all,
@@ -251,10 +260,16 @@ def row_to_report(row: dict) -> dict:
     The names go under ``applicants`` so ``original_assignees`` returns them via
     its no-assignment-history fallback — NOT real applicant data;
     ``summary_row()`` special-cases ``status == "ok-gpat"`` to leave the
-    ``applicants``/``inventors`` summary columns blank rather than surface it.
+    ``applicants`` summary column blank rather than surface it.
+
+    Inventor: real data, kept strictly separate from that assignee vessel above.
+    Same original-then-harmonized preference. Tolerates the column being absent
+    so an older exported CSV still ingests (inventors simply stay blank).
+
     CPC: prefer the primary (``cpc.first``) codes, else all CPC codes.
     """
     names = _split_names(row.get("assignee_orig", "")) or _split_names(row.get("assignee_harm", ""))
+    inventors = _split_names(row.get("inventor_orig", "")) or _split_names(row.get("inventor_harm", ""))
     cpc = _split_codes(row.get("cpc_primary", "")) or _split_codes(row.get("cpc_all", ""))
     return {
         "patent_number": (row.get("match_key") or _key_from_pub(row.get("publication_number", ""))),
@@ -262,6 +277,7 @@ def row_to_report(row: dict) -> dict:
         "art_unit": (row.get("art_unit") or "").strip(),
         "cpc_classifications": cpc,
         "uspc_classifications": _split_codes(row.get("uspc_all", "")),
+        "inventors": [{"name": n} for n in inventors],
         "applicants": [{"name": n} for n in names],
         "first_applicant_name": names[0] if names else "",
         "assignment_history": [],
